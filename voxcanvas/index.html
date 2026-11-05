@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>VoxCanvas-41M: A Million-Scale Bilingual Dataset for Instruction-Based Speech Editing</title>
+	<meta name="description" content="VoxCanvas-41M is a bilingual (Chinese/English) dataset of ~41M instruction-based speech editing pairs covering single-span, multi-span, location-reference, and paralinguistic editing.">
+	<meta property="og:title" content="VoxCanvas-41M">
+	<meta property="og:description" content="A million-scale bilingual dataset for instruction-based speech editing and its learning dynamics.">
+	<link rel="stylesheet" href="static/css/style.css?v=f77c861c">
+</head>
+<body>
+
+<header class="hero">
+	<div class="wrap">
+		<h1 class="hero-title"><span class="brand">VoxCanvas-41M</span>: A Million-Scale Bilingual Dataset for Instruction-Based Speech Editing and Its Learning Dynamics</h1>
+
+		<p class="authors">
+			<span>Zhikang Niu<sup>1,2*</sup></span>
+			<span>Wenming Tu<sup>1,3*</sup></span>
+			<span>Yalin Li<sup>1,2</sup></span>
+			<span>Yanru Huo<sup>1,3</sup></span>
+			<span>Junxi Liu<sup>1,2</sup></span>
+			<span>Tianrui Wang<sup>4</sup></span>
+			<span>Ruiqi Yan<sup>1</sup></span>
+			<span>Junxuan Liang<sup>1,2</sup></span>
+			<span>Zilong Zheng<sup>3</sup></span>
+			<span>Ziyang Ma<sup>1,2</sup></span>
+			<span>Xie Chen<sup>1,2&dagger;</sup></span>
+		</p>
+		<p class="affiliations">
+			<span><sup>1</sup>X-LANCE Lab, Shanghai Jiao Tong University</span>
+			<span><sup>2</sup>Shanghai Innovation Institute</span>
+			<span><sup>3</sup>Beijing Institute for General Artificial Intelligence</span>
+			<span><sup>4</sup>Tianjin University</span>
+		</p>
+		<p class="footnote-line"><sup>*</sup>Equal contribution &nbsp; <sup>&dagger;</sup>Corresponding author</p>
+
+		<nav class="resource-links" aria-label="Resources">
+			<a class="btn is-disabled" aria-disabled="true" title="Coming soon">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 2v6h6M9 13h8M9 17h8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+				Paper
+			</a>
+			<a class="btn" href="https://huggingface.co/datasets/zkniu/VoxCanvas" target="_blank" rel="noopener">
+				<img class="btn-logo" src="static/img/hf-logo.svg" alt="" aria-hidden="true">
+				Dataset
+			</a>
+			<a class="btn" href="https://github.com/ZhikangNiu/VoxCanvas" target="_blank" rel="noopener">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+				Code
+			</a>
+			<a class="btn" href="#samples">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+				Audio Samples
+			</a>
+		</nav>
+
+	</div>
+</header>
+
+<main>
+
+<section class="section" id="abstract">
+	<div class="wrap narrow">
+		<h2 class="section-title">Abstract</h2>
+		<p class="abstract">
+			Recent advances in text-to-speech generation have spurred the development of speech editing techniques. However, achieving high-quality speech editing remains challenging, primarily due to two key limitations. First, a major hurdle is the lack of open-source, large-scale, high-quality speech editing datasets derived from real-world speech. Constructing such datasets is time-consuming and costly, while publicly available, scalable data construction pipelines remain limited. Second, the learning dynamics of speech editing models remain poorly understood. In particular, how models progressively acquire editing capabilities and whether learning simpler editing tasks facilitates more complex editing tasks remain unclear. To address these challenges, we introduce <b>VoxCanvas-41M</b>, a large-scale bilingual dataset comprising approximately 41 million speech editing pairs, constructed through a scalable data synthesis pipeline. VoxCanvas-41M covers two major categories: <b>content editing</b>, including single-span, multi-span, and location-reference editing, and <b>paralinguistic editing</b>, covering the insertion and deletion of 39 classes of nonverbal events such as laughter, sighs, and coughs. Building on VoxCanvas-41M, we train <b>VoxCanvas-Edit</b>, an instruction-based speech editing model, demonstrating the effectiveness of our dataset in improving editing performance. Furthermore, we systematically investigate the learning dynamics of speech editing, examining how models learn different editing operations and how data scale, task interactions, and training strategies affect editing performance.
+		</p>
+	</div>
+</section>
+
+<section class="section alt" id="pipeline">
+	<div class="wrap">
+		<h2 class="section-title">Data Construction Pipeline</h2>
+		<figure class="figure">
+			<img src="static/img/pipeline.png" alt="Overview of the VoxCanvas-41M data construction pipeline" loading="lazy">
+			<figcaption>
+				<b>Figure 1.</b> Speech is collected from open-source corpora, re-transcribed with Qwen3-ASR and force-aligned at the word level.
+				An LLM proposes editing instructions and edited transcripts, F5-TTS resynthesizes only the masked edit regions in context,
+				and every pair passes rule-based, ASR (zero WER / PER) and speaker-similarity (&gt;0.5) filters before human spot checks.
+			</figcaption>
+		</figure>
+	</div>
+</section>
+
+<section class="section" id="taxonomy">
+	<div class="wrap">
+		<h2 class="section-title">Editing Taxonomy</h2>
+		<p class="section-lead">
+			Every sample is a triplet &lang;source speech, instruction, target speech&rang;.
+			Single-span, multi-span and paralinguistic pairs are <b>reversed</b>: the resynthesized speech serves as the source and the real recording as the target,
+			so models always learn to produce real speech. Location-reference pairs keep the forward direction.
+		</p>
+		<div class="table-scroll">
+			<table class="data-table taxonomy">
+				<thead>
+					<tr><th>Task</th><th>English instruction</th><th>Chinese instruction</th><th class="num">#Pairs</th></tr>
+				</thead>
+				<tbody>
+					<tr class="group"><td colspan="4"><span class="dot single"></span>Single-span editing</td></tr>
+					<tr><td>Insertion</td><td>Add &lsquo;all&rsquo; after &lsquo;you&rsquo;.</td><td lang="zh">在&lsquo;你们&rsquo;后面加上&lsquo;都&rsquo;。</td><td class="num">10M</td></tr>
+					<tr><td>Deletion</td><td>Delete &lsquo;very&rsquo; before &lsquo;good&rsquo;.</td><td lang="zh">删除&lsquo;好&rsquo;前面的&lsquo;很&rsquo;。</td><td class="num">10M</td></tr>
+					<tr><td>Substitution</td><td>Replace &lsquo;red&rsquo; with &lsquo;blue&rsquo;.</td><td lang="zh">把&lsquo;红色&rsquo;改成&lsquo;蓝色&rsquo;。</td><td class="num">10M</td></tr>
+					<tr class="group"><td colspan="4"><span class="dot multi"></span>Multi-span editing (2&ndash;6 edits per instruction)</td></tr>
+					<tr><td>Two edits</td><td>Add &lsquo;all&rsquo; after &lsquo;you&rsquo;; delete &lsquo;very&rsquo; before &lsquo;good&rsquo;.</td><td lang="zh">在&lsquo;你们&rsquo;后面加上&lsquo;都&rsquo;；删除&lsquo;好&rsquo;前面的&lsquo;很&rsquo;。</td><td class="num">10M</td></tr>
+					<tr class="group"><td colspan="4"><span class="dot locref"></span>Location-reference editing</td></tr>
+					<tr><td>Ordinal</td><td>Delete the second &lsquo;the&rsquo;.</td><td lang="zh">删除第二个&lsquo;的&rsquo;。</td><td class="num">100K</td></tr>
+					<tr><td>All occurrences</td><td>Replace every &lsquo;red&rsquo; with &lsquo;blue&rsquo;.</td><td lang="zh">把所有的&lsquo;红色&rsquo;改成&lsquo;蓝色&rsquo;。</td><td class="num">100K</td></tr>
+					<tr><td>Sentence boundary</td><td>Delete the sentence-initial &lsquo;so&rsquo;.</td><td lang="zh">删除句首的&lsquo;所以&rsquo;。</td><td class="num">100K</td></tr>
+					<tr><td>Time</td><td>Delete the speech from 3&thinsp;s to 5&thinsp;s.</td><td lang="zh">删除第3秒到第5秒的语音。</td><td class="num">100K</td></tr>
+					<tr class="group"><td colspan="4"><span class="dot nv"></span>Paralinguistic editing</td></tr>
+					<tr><td>Insertion</td><td>Add &lsquo;[surprise-oh]&rsquo; before &lsquo;am allowed&rsquo;.</td><td lang="zh">在&lsquo;像蚊子哼哼&rsquo;前面加上&lsquo;[laugh]&rsquo;。</td><td class="num">210K</td></tr>
+					<tr><td>Deletion</td><td>Delete &lsquo;[surprise-oh]&rsquo; before &lsquo;am allowed&rsquo;.</td><td lang="zh">删除&lsquo;像蚊子哼哼&rsquo;前面的&lsquo;[laugh]&rsquo;。</td><td class="num">210K</td></tr>
+				</tbody>
+				<tfoot>
+					<tr><td colspan="3">Total</td><td class="num">~41M</td></tr>
+				</tfoot>
+			</table>
+		</div>
+		<figure class="figure">
+			<img src="static/img/stats.png" alt="Dataset statistics of VoxCanvas-41M" loading="lazy">
+			<figcaption>
+				<b>Figure 2.</b> Dataset statistics. From left to right: source utterance duration, multi-span complexity,
+				edit-span length, and nonverbal event category distributions.
+			</figcaption>
+		</figure>
+	</div>
+</section>
+
+<section class="section alt" id="samples">
+	<div class="wrap">
+		<h2 class="section-title">Audio Samples</h2>
+		<p class="section-lead">
+			All samples below are taken directly from VoxCanvas-41M, in the released source&nbsp;&rarr;&nbsp;target direction.
+			Each waveform is shown with its mel spectrogram, and highlighted regions mark the edited spans;
+			<span class="mark-del">red</span> text is removed from the source and <span class="mark-ins">green</span> text is new in the target.
+		</p>
+
+		<div class="toolbar">
+			<div class="tabs" id="category-tabs" role="group" aria-label="Editing task"></div>
+			<div class="toolbar-row">
+				<div class="subtabs" id="sub-tabs" role="group" aria-label="Subtask"></div>
+				<div class="segmented" id="lang-filter" role="group" aria-label="Language">
+					<button type="button" data-lang="all" aria-pressed="true">All</button>
+					<button type="button" data-lang="en" aria-pressed="false">English</button>
+					<button type="button" data-lang="zh" aria-pressed="false">中文</button>
+				</div>
+			</div>
+		</div>
+
+		<p class="category-desc" id="category-desc"></p>
+		<div class="card-grid" id="sample-grid"></div>
+	</div>
+</section>
+
+<section class="section" id="results">
+	<div class="wrap">
+		<h2 class="section-title">VoxCanvas-Edit Results</h2>
+		<p class="section-lead">
+			Fine-tuning AuK with LoRA on VoxCanvas-41M (about 1.3% of the backbone parameters updated) consistently improves editing
+			on SpeechEditBench and Ming-Freeform-Audio-Edit, and gives better content editing than fine-tuning on GigaEdit-L under the same setup.
+			All evaluations are run with three random seeds and the results are averaged. Avg. is the mean of Content-ZH and Content-EN.
+			GigaEdit-L contains only English training data, so its Chinese results and bilingual averages are omitted (&ndash;). Best results are in bold.
+		</p>
+		<div class="results-grid">
+			<div class="table-scroll">
+				<table class="data-table results">
+					<caption>SpeechEditBench &middot; ACC&uarr;</caption>
+					<thead>
+						<tr><th>Model</th><th class="num">Content-ZH</th><th class="num">Content-EN</th><th class="num">Avg.</th><th class="num">Paralinguistic</th></tr>
+					</thead>
+					<tbody>
+						<tr><td>AuK</td><td class="num">88.32</td><td class="num">93.78</td><td class="num">91.05</td><td class="num">53.25</td></tr>
+						<tr><td>AuK + GigaEdit-L</td><td class="num">&ndash;</td><td class="num">94.22</td><td class="num">&ndash;</td><td class="num">&ndash;</td></tr>
+						<tr class="ours"><td>VoxCanvas-Edit</td><td class="num"><b>93.66</b></td><td class="num"><b>96.78</b></td><td class="num"><b>95.22</b></td><td class="num"><b>54.50</b></td></tr>
+					</tbody>
+				</table>
+			</div>
+			<div class="table-scroll">
+				<table class="data-table results">
+					<caption>Ming-Freeform-Audio-Edit &middot; semantic editing</caption>
+					<thead>
+						<tr><th>Metric</th><th>Model</th><th class="num">Basic-ZH</th><th class="num">Full-ZH</th><th class="num">Basic-EN</th><th class="num">Full-EN</th></tr>
+					</thead>
+					<tbody>
+						<tr><td rowspan="3">WER&darr;</td><td>AuK</td><td class="num">4.84</td><td class="num">3.09</td><td class="num">4.05</td><td class="num">4.11</td></tr>
+						<tr><td>AuK + GigaEdit-L</td><td class="num">&ndash;</td><td class="num">&ndash;</td><td class="num">5.80</td><td class="num">5.95</td></tr>
+						<tr class="ours"><td>VoxCanvas-Edit</td><td class="num"><b>4.40</b></td><td class="num"><b>2.93</b></td><td class="num"><b>3.68</b></td><td class="num"><b>3.77</b></td></tr>
+						<tr class="split"><td rowspan="3">ACC&uarr;</td><td>AuK</td><td class="num">92.03</td><td class="num">91.05</td><td class="num">85.93</td><td class="num">85.69</td></tr>
+						<tr><td>AuK + GigaEdit-L</td><td class="num">&ndash;</td><td class="num">&ndash;</td><td class="num">83.94</td><td class="num">83.50</td></tr>
+						<tr class="ours"><td>VoxCanvas-Edit</td><td class="num"><b>92.62</b></td><td class="num"><b>91.58</b></td><td class="num"><b>87.51</b></td><td class="num"><b>86.84</b></td></tr>
+						<tr class="split"><td rowspan="3">SIM&uarr;</td><td>AuK</td><td class="num">0.87</td><td class="num">0.88</td><td class="num">0.88</td><td class="num">0.88</td></tr>
+						<tr><td>AuK + GigaEdit-L</td><td class="num">&ndash;</td><td class="num">&ndash;</td><td class="num"><b>0.94</b></td><td class="num"><b>0.94</b></td></tr>
+						<tr class="ours"><td>VoxCanvas-Edit</td><td class="num"><b>0.89</b></td><td class="num"><b>0.90</b></td><td class="num">0.89</td><td class="num">0.89</td></tr>
+						<tr class="split"><td rowspan="3">no-edit WER&darr;</td><td>AuK</td><td class="num">5.00</td><td class="num">3.17</td><td class="num">15.52</td><td class="num">15.58</td></tr>
+						<tr><td>AuK + GigaEdit-L</td><td class="num">&ndash;</td><td class="num">&ndash;</td><td class="num">16.92</td><td class="num">17.07</td></tr>
+						<tr class="ours"><td>VoxCanvas-Edit</td><td class="num"><b>4.52</b></td><td class="num"><b>3.05</b></td><td class="num"><b>15.46</b></td><td class="num"><b>15.57</b></td></tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="section alt" id="dynamics">
+	<div class="wrap">
+		<h2 class="section-title">Learning Dynamics of Speech Editing</h2>
+		<p class="section-lead">
+			With a 278M-parameter AuK-style model trained from scratch on English data unless noted, we study how editing abilities develop and interact. Every checkpoint is averaged over three seeds.
+		</p>
+		<ol class="finding-grid">
+			<li class="finding">
+				<span class="rq">Q1 &middot; Data scale</span>
+				<p class="question">How does the scale of training data affect the learning dynamics of speech editing?</p>
+				<div class="finding-callout"><p><b>Finding 1.</b> Data scaling primarily benefits insertion and substitution, while deletion achieves strong performance with limited data.</p></div>
+				<p class="evidence">Insertion and substitution improve substantially from 50K to 500K pairs, with diminishing returns at 5M. Deletion is less sensitive to data scale, and smaller datasets degrade in later training, likely from overfitting.</p>
+				<figure class="figure tall">
+					<img src="static/img/fig03_data_scale.png" alt="Exact Match and Edit Success curves for deletion, insertion, and substitution at three training data scales" width="1870" height="1954" loading="lazy">
+					<figcaption><b>Figure 3.</b> Effect of training data scale on the convergence of insertion, deletion, and substitution.</figcaption>
+				</figure>
+			</li>
+			<li class="finding">
+				<span class="rq">Q2 &middot; Task-specific convergence</span>
+				<p class="question">How do insertion, deletion, and substitution differ in their learning dynamics?</p>
+				<div class="finding-callout"><p><b>Finding 1.</b> Deletion converges fastest, substitution next, and insertion slowest.</p></div>
+				<p class="evidence">Deletion stabilizes within about 50K steps. Substitution and insertion need more steps to learn to generate new content, and insertion is the hardest. Chinese and English show a similar trend.</p>
+				<figure class="figure">
+					<img src="static/img/fig04_task_convergence.png" alt="Exact Match and Edit Success curves for insertion, deletion, and substitution trained separately" width="1870" height="633" loading="lazy">
+					<figcaption><b>Figure 4.</b> Convergence curves of individual editing tasks under single-operation training.</figcaption>
+				</figure>
+			</li>
+			<li class="finding">
+				<span class="rq">Q3 &middot; Task interactions</span>
+				<p class="question">How do insertion, deletion, and substitution interact during joint training?</p>
+				<div class="finding-callout"><p><b>Finding 2.</b> Task interactions depend on task composition. Adding substitution largely alleviates the insertion slowdown observed in insertion&ndash;deletion joint training.</p></div>
+				<p class="evidence">Pairing insertion with deletion substantially slows insertion while deletion is largely unaffected; pairing substitution with deletion likewise slows substitution; pairing insertion with substitution speeds up early insertion but slows substitution. Adding substitution largely alleviates the insertion slowdown: under joint training of all three, insertion matches or beats single-task training, deletion stays stable, and substitution declines only modestly.</p>
+				<figure class="figure tall">
+					<img src="static/img/fig05_task_interactions.png" alt="Exact Match and Edit Success curves for three pairwise mixes and the joint mix against single-task baselines" width="1874" height="2532" loading="lazy">
+					<figcaption><b>Figure 5.</b> Task interactions under pairwise and joint training. (a)&ndash;(c) compare pairwise training with single-operation baselines, while (d) shows joint training of all three operations. Solid and dashed lines represent mixed and single-operation training, respectively.</figcaption>
+				</figure>
+			</li>
+			<li class="finding">
+				<span class="rq">Q4 &middot; Data mixture ratios</span>
+				<p class="question">How does the data balance between generation-intensive operations and deletion affect editing performance?</p>
+				<div class="finding-callout"><p><b>Finding 3.</b> Balanced training across insertion, deletion, and substitution provides a favorable trade-off between convergence and final performance among the tested mixtures.</p></div>
+				<p class="evidence">Insertion : substitution : deletion = 1:1:1 converges faster with competitive final performance. More deletion data hurts insertion and substitution; 5:5:1 gives them modest gains at the cost of deletion and slower early convergence.</p>
+				<figure class="figure">
+					<img src="static/img/fig06_mixture_ratios.png" alt="Exact Match and Edit Success curves for three data mixture ratios" width="1871" height="636" loading="lazy">
+					<figcaption><b>Figure 6.</b> Effect of data mixture ratios on speech editing convergence. The left and right panels show Exact Match (EM) and Edit Success (ES), respectively. The ratios represent generation-intensive operations to deletion, with the corresponding insertion:substitution:deletion ratios shown in parentheses.</figcaption>
+				</figure>
+			</li>
+			<li class="finding">
+				<span class="rq">Q5 &middot; Editing vs. generation</span>
+				<p class="question">How do speech editing and generation influence each other during training?</p>
+				<div class="finding-callout"><p><b>Finding 4.</b> Editing and generation provide complementary supervision. Joint training accelerates editing convergence and improves generation learning efficiency while maintaining comparable performance.</p></div>
+				<div class="finding-callout"><p><b>Finding 5.</b> Generation initialization can accelerate editing convergence, particularly for insertion and substitution.</p></div>
+				<p class="evidence">Joint training with TTS accelerates editing, especially insertion, but too much generation data (1:10) hurts editing. On Seed-TTS test-en, compared with generation-only training, joint training converges faster at equal steps with comparable SIM and UTMOS, and improves faster on WER, SIM, and UTMOS at an equal generation data budget; it also converges faster than using the same pairs as plain TTS data. TTS initialization accelerates editing convergence, especially for insertion and substitution, though training from scratch eventually catches up.</p>
+				<figure class="figure">
+					<img src="static/img/fig07_joint_editing.png" alt="Exact Match and Edit Success curves for edit-only training and two edit-to-generation ratios" width="1873" height="629" loading="lazy">
+					<figcaption><b>Figure 7.</b> Effect of joint editing and generation training on editing convergence. The left and right panels show Exact Match (EM) and Edit Success (ES), respectively.</figcaption>
+				</figure>
+				<figure class="figure tall">
+					<img src="static/img/fig08_joint_generation.png" alt="WER, SIM, and UTMOS on Seed-TTS test-en for three training strategies, against training steps and generation-task audio seen" width="1869" height="2062" loading="lazy">
+					<figcaption><b>Figure 8.</b> Effect of editing supervision on generation performance on Seed-TTS test-en, measured against training steps (left) and cumulative generation-task audio exposure (right).</figcaption>
+				</figure>
+				<figure class="figure">
+					<img src="static/img/fig09_tts_init.png" alt="Exact Match and Edit Success curves for TTS initialization and training from scratch" width="1871" height="630" loading="lazy">
+					<figcaption><b>Figure 9.</b> Effect of TTS initialization on speech editing convergence. Overall Exact Match (EM) and Edit Success (ES) are shown on the left and right, respectively.</figcaption>
+				</figure>
+			</li>
+			<li class="finding">
+				<span class="rq">Q6 &middot; Curriculum learning</span>
+				<p class="question">Does learning single-span editing before multi-span editing improve editing performance?</p>
+				<div class="finding-callout"><p><b>Finding 6.</b> A simple-to-complex curriculum facilitates multi-span editing. Learning basic single-span operations accelerates convergence and improves overall editing performance.</p></div>
+				<p class="evidence">Single-to-multi curriculum substantially accelerates convergence and performs best on multi-span editing, while joint single/multi training converges more slowly than multi-span training alone. Success drops as the number of edits grows.</p>
+				<figure class="figure">
+					<img src="static/img/fig10_curriculum.png" alt="Exact Match and Edit Success curves for curriculum learning, joint training, and training from scratch on multi-span editing" width="1882" height="747" loading="lazy">
+					<figcaption><b>Figure 10.</b> Effect of curriculum learning on multi-span editing convergence. Exact Match (EM) and Edit Success (ES) are shown on the left and right, respectively.</figcaption>
+				</figure>
+			</li>
+			<li class="finding">
+				<span class="rq">Q7 &middot; Data reversal</span>
+				<p class="question">How does data reversal affect speech quality in speech editing?</p>
+				<div class="finding-callout"><p><b>Finding 7.</b> Reversing editing pairs mitigates acoustic quality degradation caused by synthetic training targets, helping preserve speaker similarity and speech naturalness.</p></div>
+				<p class="evidence">With all models initialized from the same TTS checkpoint, reverse pairs (synthetic &rarr; real) give consistently higher SIM and UTMOS than forward (real &rarr; synthetic) or mixed training, suggesting that synthetic targets may pass their artifacts on to the model.</p>
+				<figure class="figure">
+					<img src="static/img/fig11_data_reversal.png" alt="SIM and UTMOS curves for reverse, forward, and mixed training" width="1870" height="753" loading="lazy">
+					<figcaption><b>Figure 11.</b> Effect of data reversal on speech quality. Speaker similarity (SIM) and UTMOS are shown on the left and right, respectively.</figcaption>
+				</figure>
+			</li>
+			<li class="finding">
+				<span class="rq">Q8 &middot; Content vs. paralinguistic</span>
+				<p class="question">How do content and paralinguistic editing capabilities differ in their learning dynamics?</p>
+				<div class="finding-callout"><p><b>Finding 8.</b> Paralinguistic insertion develops faster than content insertion, while both deletion capabilities exhibit similar learning trajectories once the generated speech becomes intelligible.</p></div>
+				<p class="evidence">With Chinese-trained models, paralinguistic insertion improves shortly after the model produces intelligible speech, whereas content insertion needs substantially more training because the model first tends to reproduce the input. For deletion, both follow similar learning trajectories once the speech becomes intelligible.</p>
+				<figure class="figure">
+					<img src="static/img/fig12_content_vs_paralinguistic.png" alt="Judge accuracy curves for content and paralinguistic editing, for insertion and deletion" width="1870" height="753" loading="lazy">
+					<figcaption><b>Figure 12.</b> Learning dynamics of content and paralinguistic editing for insertion (left) and deletion (right).</figcaption>
+				</figure>
+			</li>
+		</ol>
+	</div>
+</section>
+
+<section class="section" id="citation">
+	<div class="wrap narrow">
+		<h2 class="section-title">Citation</h2>
+		<div class="bibtex">
+			<button type="button" class="copy-btn" id="copy-citation">Copy</button>
+<pre><code id="citation-text">@misc{niu2026voxcanvas,
+  title  = {VoxCanvas-41M: A Million-Scale Bilingual Dataset for Instruction-Based Speech Editing and Its Learning Dynamics},
+  author = {Niu, Zhikang and Tu, Wenming and Li, Yalin and Huo, Yanru and Liu, Junxi and Wang, Tianrui and Yan, Ruiqi and Liang, Junxuan and Zheng, Zilong and Ma, Ziyang and Chen, Xie},
+  year   = {2026}
+}</code></pre>
+		</div>
+	</div>
+</section>
+
+</main>
+
+<script src="static/vendor/wavesurfer.min.js"></script>
+<script src="static/vendor/regions.min.js"></script>
+<script src="static/vendor/spectrogram.min.js"></script>
+<script src="static/js/samples.js?v=035ff23b"></script>
+<script src="static/js/main.js?v=d7e1b3b8"></script>
+</body>
+</html>
