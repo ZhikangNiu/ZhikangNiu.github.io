@@ -116,17 +116,23 @@
 		(repos[key] = repos[key] || []).push(a);
 	});
 
+	// data-stars="N" holds a snapshot count, shown at once and kept when the unauthenticated
+	// GitHub API (60 requests per hour per IP) is rate-limited; a live count replaces it.
 	Object.keys(repos).forEach(function (key) {
 		var cacheKey = "gh_repo_" + key.replace("/", "_");
 		var render = function (stars) {
 			repos[key].forEach(function (a) {
-				if (a.querySelector(".stars")) return;
-				var badge = document.createElement("span");
-				badge.className = "stars";
+				var badge = a.querySelector(".stars");
+				if (!badge) {
+					badge = document.createElement("span");
+					badge.className = "stars";
+					a.appendChild(badge);
+				}
 				badge.textContent = "★ " + formatStars(stars);
-				a.appendChild(badge);
 			});
 		};
+		var snapshot = parseInt(repos[key][0].getAttribute("data-stars"), 10);
+		if (!isNaN(snapshot)) render(snapshot);
 		var cached = readCache(cacheKey);
 		if (typeof cached === "number") {
 			render(cached);
