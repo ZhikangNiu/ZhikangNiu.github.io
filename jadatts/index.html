@@ -1,0 +1,2214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="generator" content="Hugo 0.88.1" />
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link href="https://fonts.googleapis.com/css?family=Roboto:300,400,700" rel="stylesheet" type="text/css">
+	<link rel="stylesheet" href="css/custom.css">
+	<link rel="stylesheet" href="css/normalize.css">
+
+	<title>JADE-TTS</title>
+	<link href="css/bootstrap.min.css" rel="stylesheet">
+
+	<script>
+		window.MathJax = {
+			tex: {
+				inlineMath: [["$", "$"], ["\\(", "\\)"]],
+				displayMath: [["$$", "$$"], ["\\[", "\\]"]]
+			},
+			options: {
+				skipHtmlTags: ["script", "noscript", "style", "textarea", "pre", "code"]
+			}
+		};
+	</script>
+	<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+<style>
+/* All rules belong to the inset following Figure 1. */
+#inference {
+  --jade-ink:#17283c; --jade-quiet:#445667; --jade-link:#185f74; --jade-rule:#d7dfe5;
+  width:100%;max-width:min(1120px,max(768px,calc((100dvh - 338px)*16/9)));margin:2rem auto 0;color:var(--jade-ink);scroll-margin-top:20px;text-align:left;
+  font-size:16px;line-height:1.55;min-width:0;
+}
+#inference * {box-sizing:border-box}
+#inference [hidden] {display:none!important}
+#inference #jade-heading {margin:0 0 .55rem;padding:0;text-align:center;font-size:1.6rem;font-weight:600;line-height:1.25}
+#inference .jade-intro {margin:0 auto .8rem;text-wrap:pretty;color:#293846}
+#inference .jade-figure {margin:0;max-width:100%}
+#inference .jade-view {background:white;overflow:hidden;border:1px solid var(--jade-rule);color:var(--jade-ink);line-height:1.2;max-width:100%}
+#inference .jade-stage {width:100%;overflow:auto;overscroll-behavior:contain;position:relative}
+#inference canvas,#inference .jade-stage img {display:block;width:100%;height:auto;aspect-ratio:16/9;cursor:pointer}
+#inference .jade-large .jade-stage {max-height: min(70dvh,810px)}
+#inference .jade-large canvas {width:max(900px,150%);max-width:none;cursor:default}
+#inference .jade-controls,#inference .jade-chapters {display:flex;align-items:center;gap:14px;padding:6px 2%;border-top:1px solid #e7ecf0}
+#inference svg {display:block;width:19px;height:19px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none;pointer-events:none}
+#inference button,#inference select {border:0;box-shadow:none;text-transform:none;background:transparent;letter-spacing:normal;font:inherit;color:inherit;margin:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:34px}
+#inference button {min-width:28px}
+#inference .jade-controls [data-action="play"] .jade-icon {fill:currentColor;stroke-width:1.25}
+#inference :is(button,summary,a,select):hover {color:#00796a}
+#inference :focus-visible {outline:2px solid #247a95;outline-offset:1px}
+#inference .jade-view:focus-visible{outline-offset:3px}
+#inference time {font:14px ui-monospace,"SFMono-Regular",Consolas,monospace;letter-spacing:-.4px}
+#inference .jade-duration {color:var(--jade-quiet)}
+#inference .jade-scrub {width:50%;flex:1;min-width:30px;cursor:pointer;accent-color:#175f71;appearance:none;margin:0;padding:0;height:26px;background:transparent;border:0;border-radius:0;box-shadow:none;--pct:0%}
+#inference .jade-scrub::-webkit-slider-runnable-track {height:4px;border-radius:2px;background:linear-gradient(to right,var(--jade-link) 0 var(--pct),#d6e1e6 var(--pct) 100%)}
+#inference .jade-scrub::-webkit-slider-thumb {appearance:none;width:13px;height:13px;background:var(--jade-link);border-radius:50%;margin-top:-4.5px}
+#inference .jade-speed {font-size:14px;padding:2px;width:auto}
+#inference .jade-chapters {justify-content:space-around;gap:0;padding:0 1%;flex-wrap:nowrap}
+#inference .jade-chapters button {position:relative;min-height:42px;font:inherit;font-size:15px;flex:1;gap:7px;padding:4px;color:var(--jade-quiet)}
+#inference .jade-chapters button small {color:#5b6c7e;font-size:.88em;font-variant-numeric:tabular-nums}
+#inference .jade-chapters button[aria-current],#inference .jade-chapters button:hover {color:var(--jade-link);text-decoration:none}
+#inference .jade-chapters button[aria-current] {font-weight:650;box-shadow:inset 0 -2px var(--jade-link)}
+#inference .jade-caption {margin:10px 0 0;color:#34475a;text-align:left;font-size:1em;line-height:1.5;min-height:3em;text-wrap:pretty}
+#inference .jade-below {margin-top:8px;padding-top:10px;border-top:1px solid var(--jade-rule)}
+#inference .jade-gif {float:right;display:inline-flex;align-items:center;gap:5px;font-size:.92em;color:var(--jade-link);text-decoration:none;margin-left:8px;padding-top:2px}
+#inference .jade-gif:hover {text-decoration:underline}
+#inference .jade-gif svg {width:16px;height:16px}
+#inference summary {cursor:pointer;display:list-item;list-style:revert;color:var(--jade-link);font-weight:550;width:fit-content;padding:1px 0 4px}
+#inference #inference-pseudocode > p {margin:.65em 0 .9em;color:#34475a;font-size:.96em;clear:both}
+#inference #inference-pseudocode {scroll-margin-top:20px;margin:0;padding:0}
+#inference pre {background:#f7f9fa;border:1px solid #e0e6e9;border-radius:0;margin:0;padding:16px 0;white-space:pre;line-height:1.55;overflow-x:auto;text-align:left}
+#inference pre code {display:block;min-width:max-content;background:none;color:#17283c;padding:0;font:13px/1.6 ui-monospace,"SFMono-Regular",Consolas,monospace}
+#inference .jade-line {display:block;min-height:1.6em;padding:0 16px;border-left:3px solid transparent}
+#inference .jade-line.is-current {background:#e4eff3;border-left-color:var(--jade-link)}
+#inference .j-comment {color:#486853}
+#inference .j-key {color:#704284;font-weight:600}
+#inference .j-name {color:#1b5787}
+#inference .jade-theater .jade-view {width:100vw;max-width:none;height:100dvh;border:0;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center}
+#inference .jade-theater .jade-view > * {width:min(100vw,calc((100dvh - 100px)*16/9))}
+#inference .jade-theater .jade-view .jade-stage {flex:0 1 auto;max-height:calc(100dvh - 100px)}
+@media (max-width:1000px) {
+  #inference .jade-chapters button {font-size:14px;gap:4px}
+  #inference .jade-controls {gap:10px}
+}
+@media (max-width:760px) {
+  #inference {font-size:15px}
+  #inference #jade-heading {font-size:1.36rem}
+  #inference .jade-figure {margin-inline:-4px;max-width:none}
+  #inference .jade-controls {gap:7px;padding:5px 7px}
+  #inference .jade-controls button {min-width:25px}
+  #inference time,#inference .jade-speed {font-size:12px}
+  #inference .jade-chapters button {flex-direction:column;gap:3px;line-height:1.15;font-size:12px;padding:6px 2px;min-height:48px}
+  #inference .jade-chapters button small {display:none}
+  #inference .jade-caption {min-height:6em;padding-inline:4px}
+  #inference .jade-gif span {display:none}
+}
+@media (max-width:460px) {
+  #inference .jade-controls [data-action="restart"] {display:none}
+  #inference .jade-controls {gap:5px}
+  #inference .jade-chapters button {font-size:12px}
+  #inference .jade-speed {max-width:48px}
+}
+
+#inference .jade-narrow:not(.jade-large) canvas {aspect-ratio:720/740}
+#inference .jade-theater .jade-view.jade-narrow:not(.jade-large) > * {width:min(100vw,calc((100dvh - 100px)*720/740))}
+@media (max-width: 365px) {
+  #inference .jade-gif {font-size:13px;gap:2px}
+  #inference summary {font-size:14px}
+  #inference .jade-chapters button {font-size:11px}
+}
+
+#inference .jade-theater {inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;padding:0;margin:0;border:0;background:white;color:inherit;overflow:hidden}
+#inference .jade-theater:not([open]) {display:none}
+#inference .jade-theater::backdrop {background:white}
+html:has(#inference .jade-theater[open]) {overflow:hidden}
+
+.jade-authors {margin:1.1rem auto .4rem;font-weight:500;line-height:1.8;text-wrap:balance}
+.jade-authors a {color:#145669}
+.jade-affiliations {display:flex;justify-content:center;flex-wrap:wrap;gap:.15rem 1.1rem;color:#465965;font-size:.94rem;margin-bottom:1.5rem}
+@media (max-width: 767px) {
+  article > .container {padding-inline:12px!important}
+}
+.jade-overview #model-overview {scroll-margin-top:20px}
+.jade-architecture {margin:1rem auto 2.1rem;width:100%}
+.jade-architecture-art {display:block;cursor:zoom-in;outline-offset:5px}
+.jade-architecture-art img {width:100%;height:auto;display:block;margin:0}
+.jade-architecture-narrow {display:none}
+.jade-architecture figcaption {margin:1.2rem auto 0;line-height:1.55;text-align:left;color:#293846;text-wrap:pretty}
+@media screen and (max-width:840px) {
+  .jade-architecture-art img {display:none}
+  .jade-architecture-narrow {display:block;width:100%;max-width:470px;height:auto;margin:0 auto}
+  .jade-architecture-narrow svg {overflow:hidden}
+  .jade-architecture figcaption {font-size:15px}
+}
+</style>
+<noscript><style>#inference canvas{display:none}</style></noscript>
+</head>
+
+
+<body data-new-gr-c-s-check-loaded="14.1091.0" data-gr-ext-installed="">
+
+<div class="container" >
+<header role="banner">
+</header>
+<main role="main">
+<article itemscope itemtype="https://schema.org/BlogPosting">
+
+<div class="container pt-5 mt-5 shadow-lg p-5 mb-5 bg-white rounded">
+	<div class="text-center">
+		<h3 style="font-weight: 700;">JADE-TTS: Joint Autoregressive and Diffusion End-to-End Framework for High-Fidelity Speech Synthesis</h3>
+		<div class="jade-authors">
+  <a href="https://zhikang.xyz/">Zhikang Niu</a><sup>1,2</sup>,
+  Guanrou Yang<sup>1,2</sup>,
+  Wenxi Chen<sup>1,2</sup>,
+  Yongmao Zhang<sup>3</sup>,
+  Geng Yang<sup>3</sup>,
+  Yawei Li<sup>3</sup>,
+  Mingqi Yang<sup>3</sup>,
+  Xie Chen<sup>1,2</sup>
+</div>
+<div class="jade-affiliations">
+  <span><sup>1</sup> X-LANCE Lab, Shanghai Jiao Tong University</span>
+  <span><sup>2</sup> Shanghai Innovation Institute</span>
+  <span><sup>3</sup> MiniMax</span>
+</div>
+	</div>
+	<p>
+		<b>Abstract.</b>
+		Cascade coarse-to-fine systems have been a widely used paradigm in zero-shot text-to-speech, which integrate the strengths of both autoregressive and non-autoregressive models with explicitly separated hierarchical stages. However, discretized tokens serve as the intermediate representation between the two stages, which introduces an information bottleneck and limits joint optimization.
+To address these limitations, we propose JADE-TTS, a jointly optimized AR–DiT framework that connects the AR and NAR stages with chunk-wise continuous AR hidden states. We further propose Hybrid-Tokenizer, which consists of an extremely low frame rate discrete semantic stream ($12.5\,$Hz) and a continuous acoustic stream ($50\,$Hz, $64\,$dim) designed to maintain high-fidelity synthesis. In addition, a lightweight chunk-wise DiT decodes speech from chunked hidden states with fixed-length chunk processing, which allows the decoder to emit speech one chunk at a time, reduces first-packet latency, and keeps the DiT workload per chunk independent of utterance length.
+Experiments demonstrate that our method achieves state-of-the-art intelligibility and competitive speaker similarity on bilingual datasets without text normalization. Furthermore, ablation studies confirm that continuous hidden states and joint optimization provide sufficiently strong conditioning to enable high-fidelity synthesis with minimal sampling steps and even without the need for Classifier-Free Guidance (CFG).
+	</p>
+	<p>
+		<b>Contents</b>
+		<ul>
+			<li><a href="#model-overview">Model Overview</a></li>
+			<li><a href="#inference">Inference</a></li>
+			<li><a href="#TTS-results">Text-to-Speech Performance</a></li>
+			<li><a href="#historical-context">The Effect of Historical Context</a></li>
+			<li><a href="#joint-training-impact">The Impact of End-to-End Joint Training</a></li>
+			<li><a href="#cfg-free-performance">CFG Free Performance</a></li>
+    	</ul>
+	</p>
+</div>
+
+
+<div class="container pt-5 mt-5 shadow-lg p-5 mb-5 bg-white rounded jade-overview">
+	<h2 id="model-overview" style="text-align: center;">Model Overview</h2>
+<figure class="jade-architecture">
+  <a class="jade-architecture-art" href="pics/overview.png" target="_blank" rel="noopener" aria-label="Open the full-resolution JADE-TTS architecture in a new tab" title="View the full-resolution architecture">
+    <img src="pics/overview.png" width="4000" height="1240" alt="JADE-TTS architecture showing Hybrid-Tokenizer training, joint training of the language model and DiT, and inference with a fixed history window.">
+    <!-- On narrow screens, stack the three panels of the same figure and wrap its legend. -->
+    <svg class="jade-architecture-narrow" viewBox="0 0 600 1816" aria-hidden="true" focusable="false">
+      <defs><image id="jade-overview-source" href="pics/overview.png" width="2000" height="620"/></defs>
+      <svg x="57" viewBox="6 6 430 564" width="486" height="638"><use href="#jade-overview-source"/></svg>
+      <svg y="662" viewBox="452 6 844 564" width="600" height="401"><use href="#jade-overview-source"/></svg>
+      <svg y="1087" viewBox="1312 6 680 564" width="600" height="498"><use href="#jade-overview-source"/></svg>
+      <g>
+        <svg y="1612" viewBox="25 575 550 39" width="600" height="42" preserveAspectRatio="xMinYMin meet"><use href="#jade-overview-source"/></svg>
+        <svg y="1659" viewBox="577 575 483 39" width="520" height="42" preserveAspectRatio="xMinYMin meet"><use href="#jade-overview-source"/></svg>
+        <svg y="1706" viewBox="1059 575 470 39" width="506" height="42" preserveAspectRatio="xMinYMin meet"><use href="#jade-overview-source"/></svg>
+        <svg y="1753" viewBox="1538 575 370 39" width="398" height="42" preserveAspectRatio="xMinYMin meet"><use href="#jade-overview-source"/></svg>
+      </g>
+    </svg>
+  </a>
+  <figcaption>
+    <strong>Figure 1.</strong> <b>(a)</b> The Hybrid-Tokenizer extracts discrete semantic tokens at 12.5&nbsp;Hz and continuous acoustic latents at 50&nbsp;Hz.
+    <b>(b)</b> During joint training, the DiT receives the language model’s hidden states and passes gradients back through them.
+    <b>(c)</b> At inference, the DiT uses the speaker embedding, the current hidden states and the preceding acoustic frames to refine eight noisy targets.
+  </figcaption>
+</figure>
+
+<!-- JADE-TTS Inference -->
+<section id="inference" aria-labelledby="jade-heading">
+  <h3 id="jade-heading">Inference</h3>
+  <p class="jade-intro">The autoregressive (AR) language model passes continuous hidden states to the diffusion Transformer (DiT). Each pair carries information from the text and preceding tokens into one 160&nbsp;ms chunk.</p>
+  <figure class="jade-figure" aria-labelledby="jade-heading">
+    <div class="jade-view" tabindex="0" role="group" aria-label="Inference animation. Space to play or pause. Left and right arrows step by one frame. Keys 1 to 5 select a stage.">
+      <div class="jade-stage">
+        <canvas width="1440" height="810" role="img" aria-label="The 27 DiT inputs are one speaker embedding, two hidden states, sixteen history frames and eight noisy targets. The last eight outputs predict a velocity field. The solver updates those eight frames in parallel. The final latents produce 160 milliseconds of speech and enter the next history window."></canvas>
+        <noscript><img loading="lazy" src="pics/jade-tts-dit.gif" width="1440" height="810" alt="Two AR states and eight acoustic frames span the same 160 ms. The last eight of 27 DiT positions predict velocity."></noscript>
+      </div>
+      <div class="jade-controls" role="group" aria-label="Playback" hidden>
+        <button type="button" data-action="play" aria-label="Play" title="Play or pause (Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="jade-icon" d="M6 4l14 8-14 8z"/></svg></button>
+        <button type="button" data-action="restart" aria-label="Replay from start" title="Replay from start (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10a8.5 8.5 0 1 1 2 8M3.5 4v6h6"/></svg></button>
+        <time class="jade-time">0:00</time>
+        <input class="jade-scrub" type="range" min="0" max="499" step="1" value="0" aria-label="Current animation frame">
+        <time class="jade-duration">0:25</time>
+        <select class="jade-speed" aria-label="Playback speed" title="Playback speed">
+          <option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+        </select>
+        <button type="button" data-action="zoom" aria-label="Enlarge diagram" title="Enlarge diagram" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6M7 10h6"/><path class="jade-plus" d="M10 7v6"/></svg></button>
+        <button type="button" data-action="full" aria-label="Expand player" title="Expand player (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6"/></svg></button>
+      </div>
+      <nav class="jade-chapters" aria-label="Pause on a stage" hidden><button type="button" title="Pause at 3.6 seconds (1)"><small>1</small>Frame rates</button><button type="button" title="Pause at 9.4 seconds (2)"><small>2</small>DiT input</button><button type="button" title="Pause at 14.4 seconds (3)"><small>3</small>Output slice</button><button type="button" title="Pause at 18.1 seconds (4)"><small>4</small>Flow updates</button><button type="button" title="Pause at 24.2 seconds (5)"><small>5</small>Decoding</button></nav>
+    </div>
+    <figcaption class="jade-caption" aria-live="off">Two hidden states at 12.5 Hz and eight acoustic frames at 50 Hz span the same 160 ms. The fourfold difference comes from their frame rates.</figcaption>
+  </figure>
+  <div class="jade-below">
+    <a class="jade-gif" href="pics/jade-tts-dit.gif" download="jade-tts-dit.gif" aria-label="Download the animated GIF">GIF <span>(2.21 MB)</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+    <details id="inference-pseudocode">
+      <summary>Inference pseudocode</summary>
+      <p>The highlighted lines in Algorithm 1 follow the selected stage. The example shows one full chunk with <i>C</i> = 2 hidden states and <i>4C</i> = 8 target frames.</p>
+      <pre aria-label="PyTorch-style pseudocode from Algorithm 1"><code><span class="jade-line" data-stage=""><span class="j-comment"># ar_model: 12.5Hz AR LM (d_model=1024); dit: lightweight chunk-wise DiT (d_model=1024)</span></span><span class="jade-line" data-stage=""><span class="j-comment"># decoder: 50Hz audio decoder; chunk_size=2 (160ms), chunk_frames=8 (4x), hist_len=16</span></span><span class="jade-line" data-stage="2">spk_embeds = <span class="j-name">spk_proj</span>(e_spk)                                        <span class="j-comment"># [1, 1, d_model]</span></span><span class="jade-line" data-stage="1">past_key_values, next_token = ar_model.<span class="j-name">prefill</span>(<span class="j-name">cat</span>([text_ids, EOT, prompt_ids], dim=1))</span><span class="jade-line" data-stage="25">hist_latents, chunk_buffer = prompt_latents[:, -hist_len:], []      <span class="j-comment"># [1, 16, d=64]</span></span><span class="jade-line" data-stage=""></span><span class="jade-line" data-stage="1"><span class="j-key">for</span> _ <span class="j-key">in</span> <span class="j-name">range</span>(max_new_tokens):                                     <span class="j-comment"># 12.5 Hz AR loop</span></span><span class="jade-line" data-stage="1">    hidden_states, past_key_values, next_token = ar_model.<span class="j-name">step</span>(next_token, past_key_values)</span><span class="jade-line" data-stage="1">    chunk_buffer.<span class="j-name">append</span>(hidden_states)                              <span class="j-comment"># [1, 1, d_model]</span></span><span class="jade-line" data-stage="1">    <span class="j-key">if</span> <span class="j-name">len</span>(chunk_buffer) == chunk_size <span class="j-key">or</span> next_token == EOS:        <span class="j-comment"># every C=2 steps</span></span><span class="jade-line" data-stage="2">        ar_embeds, hist_embeds = <span class="j-name">cat</span>(chunk_buffer, dim=1), <span class="j-name">latent_proj</span>(hist_latents)</span><span class="jade-line" data-stage="2">        latents = <span class="j-name">randn</span>(1, chunk_frames, 64)                        <span class="j-comment"># [1, 8, d=64]</span></span><span class="jade-line" data-stage="4">        <span class="j-key">for</span> t, dt <span class="j-key">in</span> timesteps:                                     <span class="j-comment"># flow-matching ODE</span></span><span class="jade-line" data-stage="24">            latent_embeds = <span class="j-name">latent_proj</span>(latents)                    <span class="j-comment"># [1, 8, d_model]</span></span><span class="jade-line" data-stage="2">            <span class="j-comment"># Fixed length-27 DiT input: [spk(1) | ar(2) | hist(16) | noisy(8)] -&gt; [1, 27, d_model]</span></span><span class="jade-line" data-stage="2">            cond_embeds = <span class="j-name">cat</span>([spk_embeds, ar_embeds, hist_embeds, latent_embeds], dim=1)</span><span class="jade-line" data-stage="4">            uncond_embeds = <span class="j-name">cat</span>([spk_embeds, <span class="j-name">zeros_like</span>(ar_embeds), hist_embeds, latent_embeds], dim=1)</span><span class="jade-line" data-stage="34">            v_cond = <span class="j-name">dit</span>(cond_embeds, t)[:, -chunk_frames:]         <span class="j-comment"># [1, 8, d=64]</span></span><span class="jade-line" data-stage="34">            v_uncond = <span class="j-name">dit</span>(uncond_embeds, t)[:, -chunk_frames:]</span><span class="jade-line" data-stage="4">            latents = latents + dt * (v_cond + cfg_scale * (v_cond - v_uncond))</span><span class="jade-line" data-stage="5">        hist_latents = <span class="j-name">cat</span>([hist_latents, latents], dim=1)[:, -hist_len:]</span><span class="jade-line" data-stage="5">        <span class="j-key">yield</span> <span class="j-name">decoder</span>(latents)                                      <span class="j-comment"># emit 160 ms of audio</span></span><span class="jade-line" data-stage="5">        chunk_buffer = []</span><span class="jade-line" data-stage="5">        <span class="j-key">if</span> next_token == EOS: <span class="j-key">break</span></span></code></pre>
+    </details>
+  </div>
+</section>
+<!-- End JADE-TTS Inference -->
+</div>
+
+<div class="container pt-5 mt-5 shadow-lg p-5 mb-5 bg-white rounded">
+	<h2 id="TTS-results" style="text-align: center;">Text-to-Speech Performance</h2>
+	<p style="text-align: center;">
+		<img src="pics/main_table.png" height="300" width="600">
+	</p>
+	<p style="text-align: center;" >
+		<b>Figure 2.</b> Performance comparison on the SeedTTS test sets. Models are categorized by AR, NAR, Cas. (Cascade), or Joint. $^{\dagger}$ and $^{\ddagger}$ denote results reported in F5-TTS and Llasa, respectively. The best results are in <strong>bold</strong>, and the second-best results are <u>underlined</u>.
+	</p>
+	<br>
+</div>
+
+<div class="container pt-5 mt-5 shadow-lg p-5 mb-5 bg-white rounded">
+	<h2 id="historical-context" style="text-align: center;">The Effect of Historical Context</h2>
+	<br>
+	<p>* Hist-N uses the previous N acoustic frames. At 50 Hz, Hist-16 covers 320 ms.</p>
+	<br>
+	<h5>Text: The only shadow was that of the few scattered pine trees.
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Hist-0</th>
+					<th style="text-align: center">Hist-4</th>
+					<th style="text-align: center">Hist-8</th>
+					<th style="text-align: center">Hist-16</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/prompt/common_voice_en_120405-common_voice_en_120406_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/gt/common_voice_en_120405-common_voice_en_120406.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist0/common_voice_en_120405-common_voice_en_120406.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist4/common_voice_en_120405-common_voice_en_120406.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist8/common_voice_en_120405-common_voice_en_120406.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist16/common_voice_en_120405-common_voice_en_120406.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: It's easy, and yet I've never done it before, he thought.
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Hist-0</th>
+					<th style="text-align: center">Hist-4</th>
+					<th style="text-align: center">Hist-8</th>
+					<th style="text-align: center">Hist-16</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/prompt/common_voice_en_38573-common_voice_en_38570_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/gt/common_voice_en_38573-common_voice_en_38570.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist0/common_voice_en_38573-common_voice_en_38570.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist4/common_voice_en_38573-common_voice_en_38570.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist8/common_voice_en_38573-common_voice_en_38570.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist16/common_voice_en_38573-common_voice_en_38570.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: After all, who doesn't want to overcome new challenges and achieve great heights?
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Hist-0</th>
+					<th style="text-align: center">Hist-4</th>
+					<th style="text-align: center">Hist-8</th>
+					<th style="text-align: center">Hist-16</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/prompt/common_voice_en_123125-common_voice_en_123126_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/gt/common_voice_en_123125-common_voice_en_123126.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist0/common_voice_en_123125-common_voice_en_123126.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist4/common_voice_en_123125-common_voice_en_123126.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist8/common_voice_en_123125-common_voice_en_123126.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist16/common_voice_en_123125-common_voice_en_123126.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: Large brown dog walks up a blue staircase.
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Hist-0</th>
+					<th style="text-align: center">Hist-4</th>
+					<th style="text-align: center">Hist-8</th>
+					<th style="text-align: center">Hist-16</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/prompt/common_voice_en_15265-common_voice_en_15266_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/gt/common_voice_en_15265-common_voice_en_15266.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist0/common_voice_en_15265-common_voice_en_15266.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist4/common_voice_en_15265-common_voice_en_15266.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist8/common_voice_en_15265-common_voice_en_15266.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist16/common_voice_en_15265-common_voice_en_15266.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: Then why should they be surprised when they see one?
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Hist-0</th>
+					<th style="text-align: center">Hist-4</th>
+					<th style="text-align: center">Hist-8</th>
+					<th style="text-align: center">Hist-16</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/prompt/common_voice_en_17784-common_voice_en_17785_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/gt/common_voice_en_17784-common_voice_en_17785.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist0/common_voice_en_17784-common_voice_en_17785.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist4/common_voice_en_17784-common_voice_en_17785.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist8/common_voice_en_17784-common_voice_en_17785.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist16/common_voice_en_17784-common_voice_en_17785.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 全国恶性肿瘤发病，及死亡第一位的是肺癌。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Hist-0</th>
+					<th style="text-align: center">Hist-4</th>
+					<th style="text-align: center">Hist-8</th>
+					<th style="text-align: center">Hist-16</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/prompt/00004504-00000108_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/gt/00004504-00000108.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist0/00004504-00000108.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist4/00004504-00000108.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist8/00004504-00000108.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist16/00004504-00000108.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 女主在等男主回来，事情挺多，不会无聊。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Hist-0</th>
+					<th style="text-align: center">Hist-4</th>
+					<th style="text-align: center">Hist-8</th>
+					<th style="text-align: center">Hist-16</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/prompt/00004505-00000041_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/gt/00004505-00000041.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist0/00004505-00000041.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist4/00004505-00000041.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist8/00004505-00000041.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist16/00004505-00000041.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 父母及两位年轻年长的姐姐用各种方式，填补家中的财务大洞。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Hist-0</th>
+					<th style="text-align: center">Hist-4</th>
+					<th style="text-align: center">Hist-8</th>
+					<th style="text-align: center">Hist-16</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/prompt/00004507-00000092_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/gt/00004507-00000092.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist0/00004507-00000092.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist4/00004507-00000092.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist8/00004507-00000092.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist16/00004507-00000092.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 更为严重的就是导致单边牙齿，磨损过度引发牙病。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Hist-0</th>
+					<th style="text-align: center">Hist-4</th>
+					<th style="text-align: center">Hist-8</th>
+					<th style="text-align: center">Hist-16</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/prompt/00004508-00000022_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/gt/00004508-00000022.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist0/00004508-00000022.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist4/00004508-00000022.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist8/00004508-00000022.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist16/00004508-00000022.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 他的建议迎合了一些，舍不得抛弃财产撤退的日侨，侥幸偷安的心理。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Hist-0</th>
+					<th style="text-align: center">Hist-4</th>
+					<th style="text-align: center">Hist-8</th>
+					<th style="text-align: center">Hist-16</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/prompt/00004509-00000090_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/gt/00004509-00000090.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist0/00004509-00000090.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist4/00004509-00000090.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist8/00004509-00000090.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/hist_results/hist16/00004509-00000090.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+</div>
+
+<div class="container pt-5 mt-5 shadow-lg p-5 mb-5 bg-white rounded">
+	<h2 id="joint-training-impact" style="text-align: center;">The Impact of End-to-End Joint Training</h2>
+	<br>
+	<ul>
+		<li>Cascade + Disc. denotes cascade with discrete tokens (Disc. means discrete).</li>
+		<li>Cascade + Cont. denotes cascade with continuous latents (detach training; Cont. means continuous).</li>
+		<li>Joint + Cont. denotes joint optimization with continuous latents (Cont. means continuous).</li>
+	</ul>
+	<br>
+	<h5>Text: The only shadow was that of the few scattered pine trees.
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Cascade + Disc.</th>
+					<th style="text-align: center">Cascade + Cont.</th>
+					<th style="text-align: center">Joint + Cont.</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/prompt/common_voice_en_120405-common_voice_en_120406_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/gt/common_voice_en_120405-common_voice_en_120406.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/token/common_voice_en_120405-common_voice_en_120406.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/deatch/common_voice_en_120405-common_voice_en_120406.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/e2e/common_voice_en_120405-common_voice_en_120406.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: It's easy, and yet I've never done it before, he thought.
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Cascade + Disc.</th>
+					<th style="text-align: center">Cascade + Cont.</th>
+					<th style="text-align: center">Joint + Cont.</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/prompt/common_voice_en_38573-common_voice_en_38570_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/gt/common_voice_en_38573-common_voice_en_38570.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/token/common_voice_en_38573-common_voice_en_38570.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/deatch/common_voice_en_38573-common_voice_en_38570.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/e2e/common_voice_en_38573-common_voice_en_38570.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: After all, who doesn't want to overcome new challenges and achieve great heights?
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Cascade + Disc.</th>
+					<th style="text-align: center">Cascade + Cont.</th>
+					<th style="text-align: center">Joint + Cont.</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/prompt/common_voice_en_123125-common_voice_en_123126_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/gt/common_voice_en_123125-common_voice_en_123126.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/token/common_voice_en_123125-common_voice_en_123126.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/deatch/common_voice_en_123125-common_voice_en_123126.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/e2e/common_voice_en_123125-common_voice_en_123126.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: Large brown dog walks up a blue staircase.
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Cascade + Disc.</th>
+					<th style="text-align: center">Cascade + Cont.</th>
+					<th style="text-align: center">Joint + Cont.</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/prompt/common_voice_en_15265-common_voice_en_15266_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/gt/common_voice_en_15265-common_voice_en_15266.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/token/common_voice_en_15265-common_voice_en_15266.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/deatch/common_voice_en_15265-common_voice_en_15266.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/e2e/common_voice_en_15265-common_voice_en_15266.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: Then why should they be surprised when they see one?
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Cascade + Disc.</th>
+					<th style="text-align: center">Cascade + Cont.</th>
+					<th style="text-align: center">Joint + Cont.</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/prompt/common_voice_en_17784-common_voice_en_17785_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/gt/common_voice_en_17784-common_voice_en_17785.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/token/common_voice_en_17784-common_voice_en_17785.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/deatch/common_voice_en_17784-common_voice_en_17785.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/e2e/common_voice_en_17784-common_voice_en_17785.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 全国恶性肿瘤发病，及死亡第一位的是肺癌。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Cascade + Disc.</th>
+					<th style="text-align: center">Cascade + Cont.</th>
+					<th style="text-align: center">Joint + Cont.</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/prompt/00004504-00000108_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/gt/00004504-00000108.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/token/00004504-00000108.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/deatch/00004504-00000108.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/e2e/00004504-00000108.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 女主在等男主回来，事情挺多，不会无聊。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Cascade + Disc.</th>
+					<th style="text-align: center">Cascade + Cont.</th>
+					<th style="text-align: center">Joint + Cont.</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/prompt/00004505-00000041_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/gt/00004505-00000041.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/token/00004505-00000041.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/deatch/00004505-00000041.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/e2e/00004505-00000041.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 父母及两位年轻年长的姐姐用各种方式，填补家中的财务大洞。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Cascade + Disc.</th>
+					<th style="text-align: center">Cascade + Cont.</th>
+					<th style="text-align: center">Joint + Cont.</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/prompt/00004507-00000092_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/gt/00004507-00000092.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/token/00004507-00000092.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/deatch/00004507-00000092.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/e2e/00004507-00000092.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 更为严重的就是导致单边牙齿，磨损过度引发牙病。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Cascade + Disc.</th>
+					<th style="text-align: center">Cascade + Cont.</th>
+					<th style="text-align: center">Joint + Cont.</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/prompt/00004508-00000022_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/gt/00004508-00000022.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/token/00004508-00000022.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/deatch/00004508-00000022.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/e2e/00004508-00000022.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 他的建议迎合了一些，舍不得抛弃财产撤退的日侨，侥幸偷安的心理。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">Cascade + Disc.</th>
+					<th style="text-align: center">Cascade + Cont.</th>
+					<th style="text-align: center">Joint + Cont.</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/prompt/00004509-00000090_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/gt/00004509-00000090.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/token/00004509-00000090.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/deatch/00004509-00000090.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/joint/e2e/00004509-00000090.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+</div>
+
+<div class="container pt-5 mt-5 shadow-lg p-5 mb-5 bg-white rounded">
+	<h2 id="cfg-free-performance" style="text-align: center;">CFG Free Performance</h2>
+	<br>
+	<p>* w/ CFG indicates using CFG, w/o CFG indicates no CFG.</p>
+	<br>
+	<h5>Text: The only shadow was that of the few scattered pine trees.
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">w/ CFG</th>
+					<th style="text-align: center">w/o CFG</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/prompt/common_voice_en_120405-common_voice_en_120406_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/gt/common_voice_en_120405-common_voice_en_120406.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg/common_voice_en_120405-common_voice_en_120406.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg_free/common_voice_en_120405-common_voice_en_120406.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: It's easy, and yet I've never done it before, he thought.
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">w/ CFG</th>
+					<th style="text-align: center">w/o CFG</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/prompt/common_voice_en_38573-common_voice_en_38570_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/gt/common_voice_en_38573-common_voice_en_38570.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg/common_voice_en_38573-common_voice_en_38570.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg_free/common_voice_en_38573-common_voice_en_38570.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: After all, who doesn't want to overcome new challenges and achieve great heights?
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">w/ CFG</th>
+					<th style="text-align: center">w/o CFG</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/prompt/common_voice_en_123125-common_voice_en_123126_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/gt/common_voice_en_123125-common_voice_en_123126.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg/common_voice_en_123125-common_voice_en_123126.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg_free/common_voice_en_123125-common_voice_en_123126.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: Large brown dog walks up a blue staircase.
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">w/ CFG</th>
+					<th style="text-align: center">w/o CFG</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/prompt/common_voice_en_15265-common_voice_en_15266_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/gt/common_voice_en_15265-common_voice_en_15266.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg/common_voice_en_15265-common_voice_en_15266.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg_free/common_voice_en_15265-common_voice_en_15266.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: Then why should they be surprised when they see one?
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">w/ CFG</th>
+					<th style="text-align: center">w/o CFG</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/prompt/common_voice_en_17784-common_voice_en_17785_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/gt/common_voice_en_17784-common_voice_en_17785.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg/common_voice_en_17784-common_voice_en_17785.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg_free/common_voice_en_17784-common_voice_en_17785.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 全国恶性肿瘤发病，及死亡第一位的是肺癌。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">w/ CFG</th>
+					<th style="text-align: center">w/o CFG</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/prompt/00004504-00000108_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/gt/00004504-00000108.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg/00004504-00000108.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg_free/00004504-00000108.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 女主在等男主回来，事情挺多，不会无聊。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">w/ CFG</th>
+					<th style="text-align: center">w/o CFG</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/prompt/00004505-00000041_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/gt/00004505-00000041.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg/00004505-00000041.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg_free/00004505-00000041.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 父母及两位年轻年长的姐姐用各种方式，填补家中的财务大洞。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">w/ CFG</th>
+					<th style="text-align: center">w/o CFG</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/prompt/00004507-00000092_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/gt/00004507-00000092.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg/00004507-00000092.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg_free/00004507-00000092.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 更为严重的就是导致单边牙齿，磨损过度引发牙病。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">w/ CFG</th>
+					<th style="text-align: center">w/o CFG</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/prompt/00004508-00000022_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/gt/00004508-00000022.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg/00004508-00000022.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg_free/00004508-00000022.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+
+	<h5>Text: 他的建议迎合了一些，舍不得抛弃财产撤退的日侨，侥幸偷安的心理。
+	</h5>
+	<div class="table-responsive">
+		<table class="table">
+			<thead>
+				<tr>
+					<th style="text-align: center">Prompt Speaker</th>
+					<th style="text-align: center">Ground Truth</th>
+					<th style="text-align: center">w/ CFG</th>
+					<th style="text-align: center">w/o CFG</th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/prompt/00004509-00000090_prompt.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/gt/00004509-00000090.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg/00004509-00000090.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+					<td style="vertical-align: top; text-align: center">
+							<audio controls="controls" style="width: 150px;"><source src="audios/cfg_free/cfg_free/00004509-00000090.wav" autoplay/>Your browser does not support the audio element.</audio>
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+	<br>
+</div>
+</article>
+</main>
+</div>
+<script>
+/* Local controls for the JADE-TTS figure. The page's audio players are independent. */
+(() => {
+  'use strict';
+  const root=document.getElementById('inference');
+  if (!root) return;
+  const find=(s)=>root.querySelector(s);
+  const action=(s)=>find('[data-action="'+s+'"]');
+  const view=find('.jade-view'), canvas=find('canvas'), stage=find('.jade-stage');
+  const ctx=canvas.getContext('2d',{alpha:false});
+  const code=find('details'), gif=find('.jade-gif'), slider=find('.jade-scrub');
+  const cues=Array.from(root.querySelectorAll('.jade-chapters button'));
+  const rate=20;
+  const animation=/* JADE-TTS • Inference for one full chunk.
+ * All coordinates are logical pixels. The renderer can seek to any time.
+ * The 8 x 8 miniatures visualize latent vectors schematically, not model data.
+ */
+(() => {
+  'use strict';
+  const W=1440,H=810, L=68,R=1372;
+  const chapters=[
+    {title:'Frame rates',  start:0,    key:3.6},
+    {title:'DiT input',    start:4.5,  key:9.4},
+    {title:'Output slice', start:10,   key:14.4},
+    {title:'Flow updates', start:15.1, key:18.1},
+    {title:'Decoding' ,    start:20.1, key:24.2}
+  ];
+  const duration=25;
+  const P={
+    ink:'#142235', sub:'#43546A', fine:'#64758A', line:'#D6DFE8', pale:'#F5F8FC',
+    jade:'#0C776B', jadeLight:'#DFF3EF', white:'#FFFFFF',
+    speaker:['#C7F0F5','#2896AE','#086379'],
+    ar:     ['#DBE9FF','#527CCD','#204F9D'],
+    history:['#E9DEFC','#9270CB','#6941A3'],
+    noisy:  ['#E9EDF2','#8794A5','#465669'],
+    dit:    ['#FFF2C9','#D9A748','#82500B'],
+    decoder:['#FDE2D9','#D68265','#923F2C']
+  };
+  const sans='-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+  const serif='Georgia, "Times New Roman", serif';
+  const clamp=x=>Math.min(1,Math.max(0,x));
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const ramp=(t,a,b)=>clamp((t-a)/(b-a));
+  const ease=t=>t*t*(3-2*t);
+  const step=(t,a,b)=>ease(ramp(t,a,b));
+  const rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  function mix(a,b,t) {
+    const c=rgb(a),d=rgb(b);
+    return 'rgb('+c.map((v,i)=>Math.round(lerp(v,d[i],t))).join(',')+')';
+  }
+  let c;
+  const local=fn=>{c.save();fn();c.restore();};
+  function alpha(a,fn) {if(a>0) local(()=>{c.globalAlpha*=clamp(a);fn();});}
+  function label(s,x,y,n=28,color=P.ink,w=500,anchor='left',font=sans,italic=false) {
+    c.font=(italic?'italic ':'')+w+' '+n+'px '+font;
+    c.fillStyle=color;c.textAlign=anchor;c.textBaseline='middle';
+    c.fillText(s,x,y);
+    return c.measureText(s).width;
+  }
+  const mid=(s,x,y,n,color,w,font,italic)=>label(s,x,y,n,color,w,'center',font,italic);
+  const math=(s,x,y,n,color,anchor='center')=>label(s,x,y,n,color,500,anchor,serif,true);
+  function box(x,y,w,h,r,fill,stroke=null,lw=2) {
+    c.beginPath();c.roundRect(x,y,w,h,r);
+    if(fill){c.fillStyle=fill;c.fill();}
+    if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();}
+  }
+  function line(x1,y1,x2,y2,color=P.line,lw=2){
+    c.strokeStyle=color;c.lineWidth=lw;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+  }
+  function point(x,y,r,color){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=color;c.fill();}
+  function head(x,y,a,color,size=10){
+    local(()=>{c.translate(x,y);c.rotate(a);c.fillStyle=color;c.beginPath();c.moveTo(0,0);
+      c.lineTo(-size,-size*.58);c.lineTo(-size,size*.58);c.closePath();c.fill();});
+  }
+  function arrow(x,y,X,Y,color=P.fine,width=2.5,size=11){
+    const a=Math.atan2(Y-y,X-x);
+    line(x,y,X-Math.cos(a)*size*.6,Y-Math.sin(a)*size*.6,color,width);
+    head(X,Y,a,color,size);
+  }
+  function bracket(x,X,y,color,down=1){
+    c.strokeStyle=color;c.lineWidth=2.5;c.beginPath();
+    c.moveTo(x,y);c.lineTo(x,y+down*5);c.quadraticCurveTo(x,y+down*14,x+10,y+down*14);
+    c.lineTo(X-10,y+down*14);c.quadraticCurveTo(X,y+down*14,X,y+down*5);c.lineTo(X,y);c.stroke();
+  }
+  // A figure title and a page number keep the exported animation self-contained.
+  // Playback controls belong to the HTML, not to the GIF.
+  function frameRules(idx) {
+    label((idx+1)+' / 5',R,84,29,P.fine,480,'right');
+    line(L,142,R,142,P.line,2);
+    line(L,666,R,666,P.line,2);
+  }
+  function heading(s){label(s,L,83,48,P.ink,640);}
+  function footSplit(x){line(x,706,x,754,P.line,2);}
+  // Sequential x coordinates are shared between assembly, the DiT and the solver.
+  const tx=i=>251+41.35*i+8*(i>=1)+8*(i>=3)+8*(i>=19);
+  const gx=(a,b)=>(tx(a)+tx(b))/2;
+  const group=i=>i<1?0:i<3?1:i<19?2:3;
+  const colours=[P.speaker,P.ar,P.history,P.noisy];
+  const indices=[[0,0],[1,2],[3,18],[19,26]];
+  function slot(x,y,w,h,p,ghost=false,id=null){
+    local(()=>{
+      if(ghost)c.setLineDash([5,5]);
+      box(x-w/2,y-h/2,w,h,Math.min(7,w*.22),ghost?'#F9FAFC':p[0],ghost?'#B2BECC':p[1],2);
+      if(!ghost&&id!==null&&w>=31){
+        if(id===0)math('s',x,y-1,26,p[2]);
+        else if(id<3)math(id===1?'h₁':'h₂',x,y,22,p[2]);
+        else if(id<19)mid(String(id-2),x,y+1,20,p[2],600);
+        else mid(String(id-18),x,y+1,20,p[2],600);
+      }
+    });
+  }
+  function rowTitle(name,shape,y) {
+    label(name,L,y-15,27,P.ink,660);
+    label(shape,L,y+19,23,P.sub,500);
+  }
+  function inputRow(y,fade=1,f=0){
+    alpha(fade,()=>{
+      rowTitle('DiT input','27 × 1024',y);
+      for(let i=0;i<27;i++){
+        let p=colours[group(i)];
+        if(i>=19&&f>0)p=p.map((h,j)=>mix(h,P.history[j],f));
+        slot(tx(i),y,34,51,p,false,i);
+      }
+    });
+  }
+  function first(t) {
+    heading('Two AR states and eight frames span 160 ms');
+    const x0=398, w=968, d=w/8, top=338,bottom=545;
+    const cursor=step(t,.12,1.95);
+    label('AR hidden states',L,top-19,34,P.ar[2],660);
+    label('12.5 Hz  ·  80 ms each',L,top+25,26,P.sub,470);
+    label('Acoustic latents',L,bottom-19,34,P.history[2],660);
+    label('50 Hz  ·  20 ms each',L,bottom+25,26,P.sub,470);
+    for(let i=0;i<=8;i++){
+      const x=x0+i*d;
+      if(i%4===0){
+        label(i*20+' ms',x,214,25,P.sub,560,i===0?'left':i===8?'right':'center');
+        local(()=>{c.setLineDash([4,7]);line(x,254,x,615,P.line,2);});
+      }
+      line(x,i%4===0?239:245,x,259,i%4===0?P.fine:'#AAB9C9',2);
+    }
+    line(x0,250,x0+w,250,P.line,3);
+    line(x0,250,x0+cursor*w,250,P.jade,4);
+    point(x0+cursor*w,250,6,P.jade);
+    const names=['a₁','a₂','a₃','a₄','a₅','a₆','a₇','a₈'];
+    for(let i=0;i<2;i++){
+      const cx=x0+(i+.5)*d*4;
+      const pulse=step(cursor,i*.5,i*.5+.24);
+      const p=P.ar;
+      box(cx-2*d+6,top-49,4*d-12,98,14,mix('#F2F6FE',p[0],pulse),mix('#91AED9',p[1],pulse),2.6);
+      math(i===0?'h₁':'h₂',cx,top-1,50,p[2]);
+    }
+    // One continuous connection emphasizes joint conditioning by the two states.
+    const ym=439,join=step(t,1.68,2.22),q=step(t,2.03,2.62);
+    const bridge=mix('#97A8C2','#626EAA',join);
+    [x0+2*d,x0+6*d].forEach(x=>arrow(x,388,x,417,bridge,2.4,10));
+    box(x0+6,ym-21,w-12,42,10,mix('#F2F5FB','#E9EAFC',join),bridge,2);
+    mid('Joint conditioning in the DiT',882,ym,25,P.sub,580);
+    for(let i=0;i<8;i++){
+      const x=x0+(i+.5)*d;
+      const p=P.history;
+      arrow(x,ym+22,x,490,bridge,2.4,10);
+      box(x-d/2+6,bottom-50,d-12,100,13,mix('#F7F3FD',p[0],q),mix('#BBACD1',p[1],q),2.5);
+      math(names[i],x,bottom-2,40,p[2]);
+    }
+    label('50 ÷ 12.5 =',L,732,37,P.ink,600);
+    label('4×',282,732,43,P.history[2],740);
+    footSplit(391);
+    label('Both hidden states guide all eight acoustic frames.',437,732,32,P.ink,530);
+  }
+  const sx=[199,512,854,1200];
+  // Raw features are projected in width first, then packed on the sequence axis.
+  function assemble(t) {
+    heading('The DiT input has 27 positions');
+    const names=['Speaker embedding','AR hidden states','Acoustic history','Noisy targets'];
+    const origins=['From the prompt','From the LLM','Previous 320 ms','Gaussian noise at t = 0'];
+    const dims=['1 × 192','2 × 1024','16 × 64','8 × 64'];
+    const small=[36,36,14,26],pitch=[0,44,18,32];
+    for(let j=0;j<4;j++){
+      const [a,b]=indices[j],cx=sx[j],p=colours[j],cy=399;
+      const fy=gx(a,b);
+      mid(names[j],cx,203,28,p[2],670);
+      mid(origins[j],cx,240,24,P.sub,490);
+      mid(dims[j],cx,277,29,P.ink,560);
+      line(cx,299,cx,373,p[1],2.2);
+      head(cx,374,Math.PI/2,p[1]);
+      box(cx-77,310,154,36,2,P.white);
+      mid(j===1?'Direct pass':'Project',cx,328,24,P.sub,540);
+      const enter=step(t,.14+j*.13,.50+j*.13);
+      alpha(enter,()=>{
+        for(let i=a;i<=b;i++){
+          const x=cx+(i-(a+b)/2)*pitch[j];
+          slot(x,cy,small[j],37,p);
+        }
+      });
+      const q=step(t,.62+j*.3,1.23+j*.3);
+      alpha(.35+.65*q,()=>{
+        c.strokeStyle=p[1];c.lineWidth=2.4;
+        c.beginPath();c.moveTo(cx,425);c.bezierCurveTo(cx,474,fy,457,fy,502);c.stroke();
+        head(fy,512,Math.PI/2,p[1]);
+      });
+    }
+    rowTitle('DiT input','27 × 1024',550);
+    for(let i=0;i<27;i++)slot(tx(i),550,34,51,P.noisy,true);
+    for(let i=0;i<27;i++){
+      const j=group(i),[a,b]=indices[j],p=colours[j];
+      const k=(i-a)/Math.max(1,b-a);
+      const v=step(t,.72+j*.4+.44*k,1.68+j*.4+.44*k);
+      if(v===0)continue;
+      const x=sx[j]+(i-(a+b)/2)*pitch[j];
+      const u=step(v,.09,.91);
+      const X=lerp(x,tx(i),u),Y=399+151*v;
+      slot(X,Y,lerp(small[j],34,v),lerp(37,51,v),p,false,v>.89?i:null);
+    }
+    const done=step(t,3.15,3.56);
+    alpha(done,()=>{
+      bracket(tx(0)-17,tx(26)+17,589,P.fine);
+      mid('Concatenate along the sequence axis',gx(0,26),630,25,P.sub,540);
+    });
+    let x=L;
+    ['1',' + ','2',' + ','16',' + ','8',' = ','27'].forEach((s,i)=>{
+      x+=label(s,x,732,38,i<8&&i%2===0?colours[i/2][2]:P.ink,i%2===0?700:430);
+    });
+    footSplit(514);
+    label('Each position has 1,024 features.',562,732,32,P.ink,540);
+  }
+  function dit(y,alphaLevel=1,timer=null){
+    alpha(alphaLevel,()=>{
+      const x=226,w=1145;
+      box(x,y-46,w,92,15,P.dit[0],P.dit[1],2.5);
+      mid('Lightweight chunk-wise DiT',x+w/2,y,35,P.dit[2],660);
+      mid(timer===null?'Flow time t':timer,133,y-31,23,P.sub,520);
+      box(72,y-6,122,47,10,'#FFFAEC',P.dit[1],2);
+      mid('AdaLN',133,y+18,24,P.dit[2],640);
+      arrow(195,y+18,224,y+18,P.dit[2],2.3,10);
+    });
+  }
+  function legend() {
+    const xs=[215,479,762,1118];
+    ['1 speaker vector','2 AR states','16 history frames','8 noisy targets'].forEach((s,j)=>{
+      box(xs[j],186,19,19,4,colours[j][0],colours[j][1],2);
+      label(s,xs[j]+31,197,23,colours[j][2],600);
+    });
+  }
+  function through(t){
+    heading('Only the last eight outputs predict velocity');
+    const arrive=step(t,0,.59);
+    alpha(arrive,legend);
+    inputRow(lerp(550,261,arrive));
+    const pass=step(t,.55,.9);
+    const read=step(t,1.03,1.46);
+    const select=step(t,1.92,2.56);
+    dit(392,pass);
+    for(let i=0;i<27;i++){
+      const x=tx(i),p=colours[group(i)];
+      alpha(pass,()=>{
+        arrow(x,296,x,338,p[1],1.8,8);
+        if(t<1.27)point(x,lerp(296,333,step(t,.60,1.19)),4,p[1]);
+      });
+      alpha(read,()=>{
+        const col=i<19?mix('#8291A3','#CBD4DF',select):P.history[1];
+        arrow(x,447,x,486,col,2,8);
+        if(t<1.72)point(x,lerp(447,480,step(t,1.10,1.67)),4,col);
+        if(i<19){
+          alpha(1-select,()=>slot(x,522,34,51,['#E1E7F0','#A2AEBE',P.sub]));
+          alpha(select,()=>slot(x,522,34,51,P.noisy,true));
+        } else {
+          slot(x,522,34,51,P.history,false,i);
+        }
+      });
+    }
+    alpha(read,()=>rowTitle('DiT output','27 × 1024',522));
+    alpha(select,()=>{
+      const sep=(tx(18)+tx(19))/2;
+      box(tx(19)-24,486,tx(26)-tx(19)+48,72,12,null,P.history[1],2.4);
+      bracket(tx(0)-17,sep-9,569,P.fine);
+      bracket(sep+3,tx(26)+17,569,P.history[1]);
+      mid('Discard the first 19 outputs',gx(0,18),616,28,P.sub,570);
+      mid('Keep the last 8',gx(19,26),616,28,P.history[2],660);
+    });
+    label('8 × 1024',L,732,35,P.ink,610);
+    arrow(242,732,306,732,P.history[2],3,13);
+    label('8 × 64',336,732,35,P.history[2],670);
+    footSplit(509);
+    label('Project the selected vectors to predict velocity.',557,732,31,P.ink,540);
+  }
+  // Each tile represents one 64-dimensional vector. Its colours are illustrative.
+  function tile(x,y,s,i,f){
+    const u=s/8,pad=5;
+    const cold=['#F3F5F7','#7E8FA3'],warm=['#F3ECFF','#7342AE'];
+    box(x-s/2-pad,y-s/2-pad,s+pad*2,s+pad*2,8,mix('#F0F3F7','#F0E9FC',f),mix(P.noisy[1],P.history[1],f),1.8);
+    for(let j=0;j<64;j++){
+      const r=j>>3,k=j%8;
+      const noise=(Math.sin((i*64+j+1)*157.149)*147.71+148)%1;
+      const z=.17+.76*Math.pow(Math.abs(Math.sin((i*8+k)*.133+r*.93)),3);
+      const a=lerp(noise,z,f);
+      const lo=rgb(cold[0]),hi=rgb(cold[1]),vl=rgb(warm[0]),vh=rgb(warm[1]);
+      c.fillStyle='rgb('+lo.map((v,h)=>Math.round(lerp(lerp(v,hi[h],a),lerp(vl[h],vh[h],a),f))).join(',')+')';
+      c.fillRect(x-s/2+k*u,y-s/2+r*u,u+.15,u+.15);
+    }
+  }
+  function refine(t){
+    heading('Euler steps update all eight targets in parallel');
+    const st=Math.min(16,Math.max(0,Math.floor((t-.30)/.207)));
+    const f=1-Math.cos(Math.PI*st/32);
+    mid('19 conditioning positions',gx(0,18),201,26,P.sub,580);
+    mid('8 target positions',gx(19,26),201,26,P.history[2],610);
+    inputRow(260,1,f);
+    indices.forEach(([a,b],j)=>{
+      const x=gx(a,b);
+      arrow(x,292,x,318,colours[j][2],2.9,13);
+    });
+    dit(369,1,'t = '+f.toFixed(3));
+    mid('Guided velocity',629,444,24,P.dit[2],620);
+    math('v',735,444,29,P.dit[2]);
+    mid('~',736,432,22,P.dit[2],550,serif);
+    arrow(764,444,828,444,P.fine,2.4,11);
+    mid('Euler update',925,444,24,P.history[2],620);
+    // A single progress indicator counts solver steps, regardless of CFG.
+    rowTitle(st===0?'Noise  x₀':st===16?'Latents  x₁':'Targets  xₜ','8 × 64',529);
+    for(let i=0;i<8;i++)tile(296+i*143,529,86,i,f);
+    if(st<16){
+      // Send the updated latents back to the final eight positions on the next step.
+      c.strokeStyle=P.history[1];c.lineWidth=2.5;c.beginPath();
+      c.moveTo(1356,529);c.lineTo(1380,529);c.quadraticCurveTo(1400,529,1400,509);
+      c.lineTo(1400,279);c.quadraticCurveTo(1400,260,1380,260);c.lineTo(1374,260);c.stroke();
+      head(1370,260,Math.PI,P.history[1],10);
+      const q=t/1.2%1;
+      const u=q<.1?q*10:q>.9?(q-.9)*10:0;
+      const dx=20*u*(2-u),dy=20*u*u;
+      const px=q<.1?1380+dx:q>.9?1400-dy:1400;
+      const py=q<.1?529-dy:q>.9?279-dx*.95:lerp(509,279,(q-.1)/.8);
+      alpha(step(q,0,.06)*(1-step(q,.92,1)),()=>point(px,py,6.5,P.history[2]));
+    }
+    const Y=618;
+    for(let j=0;j<16;j++){
+      const x=238+j*70.9;
+      box(x,Y-5,60,10,5,j<st?P.history[1]:P.line);
+    }
+    label('Step '+st+'/16',L,Y,23,P.sub,590);
+    // Euler update uses the velocity obtained after guidance.
+    math('x',L+16,731,42,P.ink);
+    arrow(162,732,118,732,P.ink,3,13);
+    math('x',202,731,42,P.ink);
+    label('+',243,732,35,P.ink,500);
+    math('Δt',310,731,39,P.ink);
+    math('v',363,731,42,P.history[2]);
+    mid('~',364,713,28,P.history[2],550,serif);
+    footSplit(431);
+    label('CFG masks only the two AR states in the second pass.',474,732,30,P.ink,530);
+  }
+  function waveform(start,end,y,f){
+    const n=82,d=(end-start)/(n-1);
+    for(let i=0;i<n;i++){
+      const u=i/n;
+      const env=.95*Math.exp(-Math.pow((u-.14)/.066,2))+.51*Math.exp(-Math.pow((u-.31)/.04,2))+
+        .8*Math.exp(-Math.pow((u-.57)/.115,2))+.58*Math.exp(-Math.pow((u-.86)/.071,2));
+      const h=2+52*env*(.52+.48*Math.abs(Math.sin(i*14.75)));
+      line(start+i*d,y-h,start+i*d,y+h,u<=f?P.jade:P.line,2.9);
+    }
+  }
+  function decoding(t) {
+    heading('One chunk of speech and the next history window');
+    const move=step(t,0,.55),emit=step(t,.59,1.98);
+    const add=step(t,1.03,2.01),shift=step(t,2.02,3.21);
+    const x0=91,dx=54.6,y=520;
+    alpha(step(t,.46,.76),()=>{
+      mid('8 acoustic latents',319,220,28,P.history[2],650);
+      mid('160 ms of speech',1177,220,28,P.jade,640);
+      arrow(593,303,661,303,P.fine,2.6,12);
+      box(675,258,214,90,14,P.decoder[0],P.decoder[1],2.3);
+      mid('Audio decoder',782,304,27,P.decoder[2],620);
+      arrow(902,303,968,303,P.fine,2.6,12);
+      waveform(996,1356,303,emit);
+      alpha(1-step(add,0,.25)+step(add,.74,1),()=>line(L,395,R,395,P.line,1.8));
+    });
+    for(let i=0;i<8;i++){
+      tile(lerp(296+i*143,92+i*65,move),lerp(529,303,move),lerp(86,44,move),i,1);
+    }
+    alpha(step(t,.36,.74),()=>{
+      const frameX=x0+8*dx*shift-30;
+      const width=dx*15+60;
+      box(frameX,y-51,width,102,15,'#F8F4FE',P.history[1],2.7);
+      mid(shift<.50?'History window  ·  16 frames':'Next history window  ·  16 frames',frameX+width/2,438,27,P.history[2],630);
+      for(let i=0;i<16;i++){
+        const x=x0+i*dx;
+        if(i<8){
+          alpha(1-shift,()=>slot(x,y,42,62,P.history,false,i+3));
+          alpha(shift,()=>slot(x,y,42,62,P.noisy,true));
+        }else slot(x,y,42,62,P.history,false,i+3);
+      }
+      for(let i=0;i<8;i++){
+        const x=x0+(16+i)*dx;
+        if(add<1)slot(x,y,42,62,P.noisy,true);
+        alpha(add,()=>{
+          const a=lerp(92+i*65,x,step(add,.12,.80));
+          const b=303+84*step(add,0,.20)+133*step(add,.77,1);
+          slot(a,b,42,62,['#D9C5F7','#7852B8','#54308B'],false,i+19);
+        });
+      }
+      const texts=['Drop the oldest 8','Keep the newer 8','Append 8 new frames'];
+      for(let i=0;i<3;i++){
+        const x=x0+i*dx*8, col=i===0?P.fine:P.history[2];
+        bracket(x-18,x+7*dx+18,582,col);
+        mid(texts[i],x+3.5*dx,627,26,col,610);
+      }
+    });
+    label('8 ÷ 50 Hz = 160 ms',L,732,35,P.jade,650);
+    footSplit(454);
+    label('The next chunk uses these 16 frames as history.',502,732,31,P.ink,540);
+  }
+  const scenes=[first,assemble,through,refine,decoding];
+  function draw(ctx,time){
+    c=ctx;
+    const t=Math.max(0,Math.min(time,duration));
+    const idx=chapters.reduce((k,d,i)=>t>=d.start?i:k,0);
+    local(()=>{
+      c.globalAlpha=1;c.fillStyle=P.white;c.fillRect(0,0,W,H);
+      c.lineCap='round';c.lineJoin='round';c.setLineDash([]);
+      frameRules(idx);
+      scenes[idx](t-chapters[idx].start);
+    });
+  }
+    // Narrow-screen layout. Reuse the same timings and marks as the full figure.
+  function drawCompact(ctx,time) {
+    c=ctx;
+    const now=Math.max(0,Math.min(time,duration));
+    const k=chapters.reduce((i,ch,j)=>now>=ch.start?j:i,0);
+    const t=now-chapters[k].start;
+    const left=30,right=690;
+    const titles=['One chunk spans 160 ms','Four inputs, 27 positions','Keep the last eight outputs','Update all eight targets','Audio and the history window'];
+    const txs=i=>44+23.5*i+6*(i>=1)+6*(i>=3)+6*(i>=19);
+    const center=(a,b)=>(txs(a)+txs(b))/2;
+    const rightText=(s,y,n,color,w=550)=>label(s,right,y,n,color,w,'right');
+    const sub=(s,y=696)=>mid(s,360,y,28,P.ink,530);
+    function terms(s,y){
+      mid(s,360,y,33,P.ink,630);
+    }
+    function input(y,f=0) {
+      for(let i=0;i<27;i++){
+        const p=colours[group(i)];
+        slot(txs(i),y,17,48,i>=19&&f>0?p.map((v,j)=>mix(v,P.history[j],f)):p);
+      }
+    }
+    function groupLabels(y) {
+      mid('19 prefix positions',center(0,18),y,29,P.sub,600);
+      mid('8 targets',center(19,26),y,29,P.history[2],620);
+    }
+    function block(y,timer='Flow time t') {
+      const a=center(0,18),b=center(19,26);
+      arrow(a,218,a,y-49,P.fine,3,12);
+      arrow(b,218,b,y-49,P.noisy[2],3,12);
+      box(218,y-43,460,86,14,P.dit[0],P.dit[1],2.7);
+      mid('Chunk-wise DiT',448,y,34,P.dit[2],640);
+      mid(timer,106,y-28,27,P.sub,530);
+      box(35,y-4,142,52,9,'#FFFAEC',P.dit[1],2.3);
+      mid('AdaLN',106,y+23,28,P.dit[2],620);
+      arrow(178,y+23,213,y+23,P.dit[2],2.7,12);
+    }
+    function align(){
+      label('2 AR hidden states',left,135,31,P.ar[2],660);
+      rightText('12.5 Hz · 80 ms each',135,27,P.sub);
+      const x=34,d=81.5,cur=step(t,.12,1.95);
+      line(x,220,x+8*d,220,P.line,3);
+      for(let i=0;i<=8;i++){
+        const X=x+i*d;
+        if(i%4===0)label(i*20+' ms',X,189,26,P.sub,540,i===0?'left':i===8?'right':'center');
+        line(X,i%4===0?210:216,X,230,i%4===0?P.fine:'#AAB9C9',2.5);
+      }
+      line(x,220,x+8*d*cur,220,P.jade,4.5);
+      point(x+8*d*cur,220,7,P.jade);
+      const p=P.ar,bridge=mix('#97A8C2','#626EAA',step(t,1.68,2.22));
+      for(let i=0;i<2;i++){
+        const cx=x+(i+.5)*4*d,q=step(cur,.5*i,.5*i+.24);
+        box(cx-2*d+5,248,4*d-10,77,11,mix('#F2F6FE',p[0],q),mix('#91AED9',p[1],q),2.6);
+        math(i===0?'h₁':'h₂',cx,285,45,p[2]);
+        arrow(cx,328,cx,357,bridge,2.7,11);
+      }
+      box(x+5,360,8*d-10,50,9,mix('#F2F5FB','#E9EAFC',step(t,1.68,2.22)),bridge,2.4);
+      mid('Joint conditioning in the DiT',360,385,27,P.sub,600);
+      const q=step(t,2.03,2.62),v=P.history;
+      for(let i=0;i<8;i++){
+        const cx=x+(i+.5)*d;
+        arrow(cx,414,cx,441,bridge,2.7,11);
+        box(cx-d/2+5,445,d-10,76,11,mix('#F7F3FD',v[0],q),mix('#BBACD1',v[1],q),2.6);
+        math(['a₁','a₂','a₃','a₄','a₅','a₆','a₇','a₈'][i],cx,481,36,v[2]);
+      }
+      label('8 acoustic frames',left,566,31,v[2],660);
+      rightText('50 Hz · 20 ms each',566,27,P.sub);
+      terms('50 ÷ 12.5 = 4×',650);
+      sub('Both states guide all eight frames.');
+    }
+    function pack() {
+      const names=['Speaker embedding','AR hidden states','Acoustic history','Noisy targets'];
+      const origins=['From the prompt','From the LLM','Previous 320 ms','Gaussian noise at t = 0'];
+      const dims=['1 × 192','2 × 1024','16 × 64','8 × 64'];
+      const cx=[65,170,350,597],sp=[0,32,14,21],sw=[24,24,10,15];
+      for(let j=0;j<4;j++){
+        const [a,b]=indices[j],p=colours[j],y=126+84*j;
+        box(31,y-11,22,22,5,p[0],p[1],2.3);
+        label(names[j],68,y,28,p[2],650);
+        label(origins[j],68,y+32,25,P.sub,500);
+        mid(dims[j],448,y+13,28,P.ink,560);
+        mid(j===1?'Direct':'Project',626,y+13,27,P.sub,560);
+        alpha(step(t,.14+j*.13,.50+j*.13),()=>{
+          for(let i=a;i<=b;i++)slot(cx[j]+(i-(a+b)/2)*sp[j],464,sw[j],33,p);
+        });
+        const x=center(a,b);
+        alpha(.35+.65*step(t,.62+j*.3,1.23+j*.3),()=>{
+          c.strokeStyle=p[1];c.lineWidth=2.5;c.beginPath();
+          c.moveTo(cx[j],488);c.bezierCurveTo(cx[j],510,x,504,x,524);c.stroke();
+          head(x,534,Math.PI/2,p[1],10);
+        });
+      }
+      for(let i=0;i<27;i++)slot(txs(i),565,17,48,P.noisy,true);
+      for(let i=0;i<27;i++){
+        const j=group(i),[a,b]=indices[j];
+        const delay=.72+j*.4+.44*(i-a)/Math.max(1,b-a);
+        const q=step(t,delay,delay+.96);
+        if(q===0)continue;
+        const x=cx[j]+(i-(a+b)/2)*sp[j];
+        slot(lerp(x,txs(i),step(q,.09,.91)),464+101*q,lerp(sw[j],17,q),lerp(33,48,q),colours[j]);
+      }
+      terms('1 + 2 + 16 + 8 = 27',650);
+      sub('DiT input in sequence order  ·  27 × 1024');
+    }
+    function slice(){
+      const rise=step(t,0,.59),read=step(t,1.03,1.46),select=step(t,1.92,2.56);
+      alpha(rise,()=>groupLabels(130));
+      input(lerp(565,185,rise));
+      alpha(step(t,.55,.9),()=>block(310));
+      alpha(read,()=>{
+        for(let i=0;i<27;i++){
+          const x=txs(i);
+          if(i<19){
+            alpha(1-select,()=>slot(x,449,17,48,P.noisy));
+            alpha(select,()=>slot(x,449,17,48,P.noisy,true));
+          }else slot(x,449,17,48,P.history);
+        }
+        for(const [a,b,col] of [[0,18,P.fine],[19,26,P.history[1]]]){
+          arrow(center(a,b),363,center(a,b),411,col,3,13);
+        }
+      });
+      alpha(select,()=>{
+        box(txs(19)-16,414,txs(26)-txs(19)+32,70,10,null,P.history[1],2.5);
+        bracket(txs(0)-10,txs(18)+10,497,P.fine);
+        bracket(txs(19)-11,txs(26)+11,497,P.history[1]);
+        mid('Discard first 19',center(0,18),551,29,P.sub,590);
+        mid('Keep last 8',center(19,26),551,29,P.history[2],650);
+      });
+      terms('8 × 1024  →  8 × 64',650);
+      sub('Project the last eight vectors to predict velocity.');
+    }
+    function flow(){
+      const st=Math.min(16,Math.max(0,Math.floor((t-.30)/.207)));
+      const f=1-Math.cos(Math.PI*st/32);
+      groupLabels(130);input(185,f);block(293,'t = '+f.toFixed(3));
+      mid('Guided velocity',207,379,29,P.dit[2],620);
+      arrow(339,379,404,379,P.fine,3,13);
+      mid('Euler update',518,379,29,P.history[2],620);
+      for(let i=0;i<8;i++)tile(62+i*82,457,54,i,f);
+      if(st<16){
+        c.strokeStyle=P.history[1];c.lineWidth=3;c.beginPath();
+        c.moveTo(676,457);c.lineTo(686,457);c.quadraticCurveTo(705,457,705,438);
+        c.lineTo(705,204);c.quadraticCurveTo(705,185,686,185);c.stroke();
+        head(685,185,Math.PI,P.history[1],11);
+        const pos=t/1.2%1;
+        alpha(step(pos,0,.08)*(1-step(pos,.92,1)),()=>point(705,lerp(438,204,pos),7,P.history[2]));
+      }
+      label(st===0?'Noise  x₀':st===16?'Latents  x₁':'Targets  xₜ',left,530,28,P.ink,620);
+      mid('8 × 64',360,530,27,P.sub,530);
+      rightText('Step '+st+' / 16',530,27,P.sub);
+      for(let j=0;j<16;j++)box(31+j*41.5,567,35,12,6,j<st?P.history[1]:P.line);
+      math('x',234,651,40,P.ink);
+      arrow(313,651,267,651,P.ink,3,13);
+      math('x',346,651,40,P.ink);
+      mid('+',391,651,34,P.ink);
+      math('Δt',450,651,39,P.ink);
+      math('v',505,651,40,P.history[2]);
+      mid('~',505,633,27,P.history[2],560,serif);
+      sub('CFG masks only the two AR states in pass two.');
+    }
+    function decoding(){
+      const move=step(t,0,.55),emit=step(t,.59,1.98);
+      const add=step(t,1.03,2.01),shift=step(t,2.02,3.21);
+      alpha(step(t,.46,.76),()=>{
+        mid('8 acoustic latents',189,139,30,P.history[2],650);
+        arrow(353,203,417,203,P.fine,3,13);
+        box(425,161,262,84,13,P.decoder[0],P.decoder[1],2.5);
+        mid('Audio decoder',556,203,30,P.decoder[2],630);
+        arrow(556,249,556,279,P.fine,3,12);
+        local(()=>{c.translate(0,320);c.scale(1,.76);waveform(425,686,0,emit);});
+        alpha(1-step(add,0,.16)+step(add,.85,1),()=>{
+          mid('160 ms of speech',188,318,30,P.jade,630);
+        });
+      });
+      for(let i=0;i<8;i++){
+        tile(lerp(62+i*82,47+i*40,move),lerp(457,203,move),lerp(54,24,move),i,1);
+      }
+      alpha(step(t,.42,.78),()=>{
+        const x0=47,d=27.2,y=492;
+        const start=x0+8*d*shift-18,width=15*d+36;
+        box(start,y-43,width,86,12,'#F8F4FE',P.history[1],2.5);
+        alpha(1-step(add,0,.16)+step(add,.86,1),()=>{
+          mid(shift<.5?'History  ·  16 frames':'Next history  ·  16 frames',start+width/2,412,28,P.history[2],630);
+        });
+        for(let i=0;i<16;i++){
+          const x=x0+i*d;
+          alpha(i<8?1-shift:1,()=>slot(x,y,20,52,P.history));
+          if(i<8)alpha(shift,()=>slot(x,y,20,52,P.noisy,true));
+        }
+        for(let i=0;i<8;i++){
+          const x=x0+(16+i)*d;
+          if(add<1)slot(x,y,20,52,P.noisy,true);
+          alpha(step(add,0,.12),()=>{
+            const a=lerp(47+i*40,x,step(add,.47,.94));
+            const b=203+186*step(add,0,.58)+103*step(add,.68,1);
+            slot(a,b,20,52,['#D9C5F7','#7852B8','#54308B']);
+          });
+        }
+        ['Drop 8','Keep 8','Append 8'].forEach((s,j)=>{
+          const start=x0+j*8*d,col=j===0?P.fine:P.history[2];
+          bracket(start-10,start+7*d+10,543,col);
+          mid(s,start+3.5*d,582,27,col,620);
+        });
+      });
+      terms('8 ÷ 50 Hz = 160 ms',650);
+      sub('The next chunk uses the latest 16 frames.');
+    }
+    local(()=>{
+      c.globalAlpha=1;c.fillStyle=P.white;c.fillRect(0,0,720,740);
+      c.lineCap='round';c.lineJoin='round';c.setLineDash([]);
+      label(titles[k],left,52,38,P.ink,650);
+      rightText((k+1)+' / 5',52,28,P.fine,500);
+      line(left,90,right,90,P.line,2);
+      line(left,610,right,610,P.line,2);
+      [align,pack,slice,flow,decoding][k]();
+    });
+  }
+
+  return {width:W,height:H,duration,chapters,draw,drawCompact};
+})();
+  const frames=Math.round(animation.duration*rate);
+  const captions=["Two hidden states at 12.5 Hz and eight acoustic frames at 50 Hz span the same 160 ms. The fourfold difference comes from their frame rates.", "One speaker embedding, two AR states, 16 history frames and eight targets occupy 27 positions. The first chunk uses the last 16 prompt frames as history.", "Each of the last eight positions predicts one 64-dimensional velocity vector. Flow time enters through adaptive layer normalization (AdaLN) without adding a position.", "Classifier-free guidance (CFG) combines two velocities. The second pass masks only the AR states. Flow time runs from 0 to 1 within the same 160 ms of speech.", "The decoder converts the finished chunk into speech. The next history window holds eight previous frames and eight new ones, covering 320 ms in total."];
+  let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let onScreen=false, started=0, offset=0, request=0, active=-1, current=-1;
+  let decoder=null, pending=false, wanted=-1, shown=-1, compact=false;
+  const formatTime=(sec)=>Math.floor(sec/60)+':'+String(Math.floor(sec%60)).padStart(2,'0');
+  const large=()=>view.classList.contains('jade-large');
+  const drawVector=(i)=>{
+    if(compact){
+      ctx.setTransform(canvas.width/720,0,0,canvas.height/740,0,0);
+      animation.drawCompact(ctx,i/rate);
+    } else {
+      ctx.setTransform(canvas.width/animation.width,0,0,canvas.height/animation.height,0,0);
+      animation.draw(ctx,i/rate);
+    }
+  };
+  // In the single-file preview, decode the actual GIF. Release each bitmap immediately.
+  // The project page renders the same drawing code at the device's pixel density.
+  async function drawGIF(){
+    if(pending)return;
+    pending=true;
+    try {
+      while(shown!==wanted && decoder && !compact){
+        const frameIndex=wanted;
+        const {image}=await decoder.decode({frameIndex});
+        if(!compact && (frameIndex===wanted || playing)){
+          ctx.setTransform(1,0,0,1,0,0);
+          ctx.drawImage(image,0,0,canvas.width,canvas.height);
+          shown=frameIndex;
+        }
+        image.close();
+      }
+    } catch {
+      if(decoder)decoder.close();
+      decoder=null;
+      drawVector(wanted);
+    } finally {pending=false;}
+  }
+  function paint(i,force=false){
+    if(!force && current===i)return;
+    current=i; wanted=i;
+    if(decoder && !compact)drawGIF();else drawVector(i);
+    slider.value=String(i);
+    slider.style.setProperty('--pct',100*i/(frames-1)+'%');
+    slider.setAttribute('aria-valuetext',(i/rate).toFixed(2)+' seconds, frame '+(i+1));
+    find('.jade-time').textContent=formatTime(i/rate);
+    const k=animation.chapters.reduce((n,ch,j)=>i/rate>=ch.start?j:n,0);
+    if(k===active)return;
+    active=k;
+    cues.forEach((b,j)=>j===k?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+    find('.jade-caption').textContent=captions[k];
+    root.querySelectorAll('.jade-line').forEach(line=>{
+      line.classList.toggle('is-current',(line.dataset.stage||'').includes(String(k+1)));
+    });
+  }
+  function resize(){
+    compact=view.clientWidth<590 && !large();
+    view.classList.toggle('jade-narrow',compact);
+    const base=compact?720:animation.width;
+    const scale=(decoder && !compact)?1:Math.min(2,Math.max(1,canvas.clientWidth*devicePixelRatio/base));
+    const width=compact?36*Math.round(base*scale/36):16*Math.round(base*scale/16);
+    const height=compact?37*width/36:9*width/16;
+    if(canvas.width!==width || canvas.height!==height) {
+      canvas.width=width;canvas.height=height;
+      shown=-1;paint(Math.max(0,current),true);
+    }
+  }
+  function tick(ts){
+    if(!playing||document.hidden||!onScreen)return;
+    const elapsed=Math.max(0,ts-started);
+    offset=(offset+elapsed*rate*Number(find('.jade-speed').value)/1000)%frames;
+    started=ts;
+    paint(Math.min(frames-1,Math.floor(offset)));
+    request=requestAnimationFrame(tick);
+  }
+  function run(){
+    cancelAnimationFrame(request);
+    started=performance.now();
+    if(playing&&onScreen&&!document.hidden)request=requestAnimationFrame(tick);
+    action('play').setAttribute('aria-label',playing?'Pause':'Play');
+    find('.jade-icon').setAttribute('d',playing?'M6 4h4v16H6zm8 0h4v16h-4z':'M6 4l14 8L6 20z');
+  }
+  function pause(){playing=false;run();}
+  function toggle(){playing=!playing;run();}
+  function seek(frame){
+    pause();
+    offset=Math.max(0,Math.min(frames-1,Math.round(frame)));
+    paint(offset);
+  }
+  function jump(i){
+    seek(animation.chapters[i].key*rate);
+    if(large())stage.scrollTo({left:0,top:0});
+  }
+  function restart(){offset=0;paint(0);playing=true;run();}
+  // Expand within the current tab. A native dialog keeps keyboard focus in the player.
+  const theater=document.createElement('dialog'), origin=document.createElement('div');
+  theater.className='jade-theater';
+  theater.setAttribute('aria-label','Expanded animation');
+  root.append(theater);
+  function expandLabel(open){
+    const label=open?'Exit expanded view':'Expand player';
+    action('full').setAttribute('aria-label',label);
+    action('full').title=label+' (F)';
+    action('full').querySelector('path').setAttribute('d',open?
+      'M4 10h6V4m4 0v6h6M4 14h6v6m4 0v-6h6':'M4 10V4h6m4 0h6v6M4 14v6h6m4 0h6v-6');
+  }
+  function full(){
+    if(theater.open){theater.close();return;}
+    if(large())zoom();
+    origin.style.height=view.offsetHeight+'px';
+    view.before(origin);
+    theater.append(view);
+    theater.showModal();
+    expandLabel(true);
+    resize();
+    view.focus({preventScroll:true});
+  }
+  theater.addEventListener('close',()=>{
+    if(large())zoom();
+    origin.replaceWith(view);
+    expandLabel(false);
+    resize();
+    action('full').focus({preventScroll:true});
+  });
+  function zoom(){
+    const enabled=view.classList.toggle('jade-large');
+    if(enabled)pause();
+    action('zoom').setAttribute('aria-pressed',String(enabled));
+    action('zoom').setAttribute('aria-label',enabled?'Fit diagram':'Enlarge diagram');
+    action('zoom').title=enabled?'Fit diagram':'Enlarge diagram';
+    find('.jade-plus').style.display=enabled?'none':'';
+    resize();
+    stage.scrollTo({left:0,top:0});
+    stage.tabIndex=enabled?0:-1;
+  }
+  function showCode(){
+    if(location.hash==='#inference-pseudocode') {
+      code.open=true;
+      pause();
+    }
+  }
+
+  action('play').addEventListener('click',toggle);
+  action('restart').addEventListener('click',restart);
+  action('full').addEventListener('click',full);
+  action('full').hidden=typeof theater.showModal!=='function';
+  expandLabel(false);
+  action('zoom').addEventListener('click',zoom);
+  canvas.addEventListener('click',()=>{if(!large()){toggle();view.focus({preventScroll:true});}});
+  slider.addEventListener('input',()=>seek(slider.valueAsNumber));
+  slider.addEventListener('pointerdown',pause);
+  cues.forEach((b,i)=>b.addEventListener('click',()=>jump(i)));
+  code.addEventListener('toggle',()=>{if(code.open)pause();});
+  window.addEventListener('hashchange',showCode);
+  view.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.altKey||e.metaKey||e.target.tagName==='SELECT')return;
+    const key=e.key.toLowerCase();
+    if(key===' ' && (e.target===view || e.target===slider || e.target===stage))toggle();
+    else if(key==='arrowleft' && e.target!==stage)seek(current-1);
+    else if(key==='arrowright' && e.target!==stage)seek(current+1);
+    else if(key==='f' && !action('full').hidden)full();
+    else if(key==='r')restart();
+    else if(key==='escape' && large())zoom();
+    else if(/^[1-5]$/.test(key))jump(Number(key)-1);
+    else return;
+    e.preventDefault();
+  });
+  document.addEventListener('visibilitychange',run);
+  if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);
+  else window.addEventListener('resize',resize);
+  if('IntersectionObserver' in window) {
+    const observer=new IntersectionObserver(entries=>{
+      const hit=entries[entries.length-1];
+      onScreen=hit.isIntersecting && hit.intersectionRatio>=0.25;
+      run();
+    },{threshold:[0,0.25]});
+    observer.observe(view);
+  } else onScreen=true;
+  find('.jade-controls').hidden=false;
+  find('.jade-chapters').hidden=false;
+  paint(0);
+  resize();
+  showCode();
+  run();
+
+  // File URLs cannot fetch their siblings in Chrome. A standalone export carries its own GIF.
+  const raw=gif.getAttribute('href');
+  if(raw.startsWith('data:image/gif;base64,')){
+    const bytes=Uint8Array.from(atob(raw.slice(raw.indexOf(',')+1)),c=>c.charCodeAt(0));
+    gif.href=URL.createObjectURL(new Blob([bytes],{type:'image/gif'}));
+    if('ImageDecoder' in window){
+      (async()=>{
+        try {
+          const d=new ImageDecoder({data:bytes,type:'image/gif',preferAnimation:true});
+          await d.tracks.ready;
+          if(d.tracks.selectedTrack.frameCount!==frames){d.close();return;}
+          decoder=d;
+          resize();paint(current,true);
+        } catch { decoder=null; }
+      })();
+    }
+  }
+})();
+</script>
+</body>
+</html>
